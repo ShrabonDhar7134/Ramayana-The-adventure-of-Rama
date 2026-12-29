@@ -1,3 +1,4 @@
+import { bytes } from './data.js';
 // Loads .chr containers (see tools/chrlib.py) and builds skinned meshes with the game's materials.
 import * as THREE from 'three';
 const tl = new THREE.TextureLoader();
@@ -74,7 +75,7 @@ export function lashTexture() {
 }
 const files = new Map();
 export async function loadChr(url) {
-  if (!files.has(url)) files.set(url, fetch(url).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.arrayBuffer(); }).then(parse));
+  if (!files.has(url)) files.set(url, bytes(url).then(parse));
   return files.get(url);
 }
 function parse(ab) {

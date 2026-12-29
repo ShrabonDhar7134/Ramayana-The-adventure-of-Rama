@@ -1,8 +1,9 @@
+import { bytes } from './data.js';
 // Clip playback, layering, procedural gaze/breath/blink and two-bone IK on the shared skeleton.
 import * as T from 'three';
 let DB = null;
 export async function loadAnims(url = 'assets/anims.bin') {
-  if (DB) return DB; const ab = await (await fetch(url)).arrayBuffer(), dv = new DataView(ab), hl = dv.getUint32(4, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 8, hl))), b0 = 8 + hl;
+  if (DB) return DB; const ab = await bytes(url), dv = new DataView(ab), hl = dv.getUint32(4, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 8, hl))), b0 = 8 + hl;
   for (const c of Object.values(h.clips)) { c.Q = new Int16Array(ab, b0 + c.q, c.n * h.bones.length * 4); c.H = new Int16Array(ab, b0 + c.h, c.n * 3); c.dur = c.n / c.fps; }
   return DB = h;
 }
