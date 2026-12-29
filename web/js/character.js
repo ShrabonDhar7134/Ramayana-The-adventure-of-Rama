@@ -20,7 +20,7 @@ export function patch(m, { skin = 0, eye = null, cloth = 0, hair = 0, rim = 0.0 
       if(sway>0.0){ vec3 w=(modelMatrix*vec4(transformed,1.)).xyz; float a=sway*sway*uAmp;
         transformed+=a*vec3(sin(uTime*2.1+w.y*5.+w.x*2.)*.035,sin(uTime*3.1+w.x*7.)*.012,sin(uTime*1.7+w.y*6.+w.z*3.)*.045+.02);}`);
     let f = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec4 vCol; varying vec3 vOP; uniform float uTime;
+      varying vec4 vCol; varying vec3 vOP; uniform float uTime; float hSp=1.;
       float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
       float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
        return mix(mix(mix(h13(i),h13(i+vec3(1,0,0)),f.x),mix(h13(i+vec3(0,1,0)),h13(i+vec3(1,1,0)),f.x),f.y),
@@ -34,7 +34,7 @@ export function patch(m, { skin = 0, eye = null, cloth = 0, hair = 0, rim = 0.0 
     // ambient occlusion on indirect light, plus a soft share on direct so cavities stay grounded
     f = f.replace('#include <aomap_fragment>', `
       float aoB=vCol.a; reflectedLight.indirectDiffuse*=aoB; reflectedLight.indirectSpecular*=aoB*aoB;
-      reflectedLight.directDiffuse*=mix(1.,aoB,.35); reflectedLight.directSpecular*=aoB;${hair ? 'reflectedLight.directSpecular=min(reflectedLight.directSpecular,vec3(.10));reflectedLight.indirectSpecular=min(reflectedLight.indirectSpecular,vec3(.08));' : 'reflectedLight.directSpecular=min(reflectedLight.directSpecular,vec3(6.));'}
+      reflectedLight.directDiffuse*=mix(1.,aoB,.35); reflectedLight.directSpecular*=aoB;${hair ? 'reflectedLight.directSpecular=min(reflectedLight.directSpecular,vec3(.12))*hSp;reflectedLight.indirectSpecular=min(reflectedLight.indirectSpecular,vec3(.03))*hSp;' : 'reflectedLight.directSpecular=min(reflectedLight.directSpecular,vec3(6.));'}
       ${skin ? `{ // cheap subsurface: warm light bleeding past the terminator and through thin edges
         #if NUM_DIR_LIGHTS>0
         vec3 L=directionalLights[0].direction; float nl=dot(normal,L);
@@ -59,6 +59,8 @@ export function patch(m, { skin = 0, eye = null, cloth = 0, hair = 0, rim = 0.0 
       diffuseColor.rgb*=.62+.38*smoothstep(1.05,.1,abs(q.y)*3.1)+0.;
       `);
     if (eye) f = f.replace('#include <aomap_fragment>', '');
+    f = f.replace('#include <opaque_fragment>', `if(any(isnan(outgoingLight))||any(isinf(outgoingLight)))outgoingLight=diffuseColor.rgb*.1;
+      #include <opaque_fragment>`);
     s.fragmentShader = f;
   };
   m.customProgramCacheKey = () => JSON.stringify([skin, eye, cloth, hair, rim]);
@@ -68,9 +70,9 @@ export function lashTexture() {
   if (cache.has('lash')) return cache.get('lash');
   const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
   g.clearRect(0, 0, 256, 64); g.lineCap = 'round';
-  for (let i = 0; i < 90; i++) { const x = i * 2.9 + Math.random() * 2, l = 40 + Math.random() * 22; g.strokeStyle = 'rgba(12,8,7,1)'; g.lineWidth = 1.6 + Math.random();
-    g.beginPath(); g.moveTo(x, 64); g.quadraticCurveTo(x + 1, 40, x + (x - 128) * .05, 64 - l); g.stroke(); }
-  g.fillStyle = '#0c0807'; g.fillRect(0, 56, 256, 8);
+  for (let i = 0; i < 62; i++) { const x = 6 + i * 3.95 + (Math.random() - .5) * 3, l = (26 + Math.random() * 14) * (.55 + .45 * Math.sin(Math.PI * Math.min(1, x / 256 * .8 + .2))), k = (x - 128) * .10 + (Math.random() - .5) * 5;
+    g.fillStyle = '#0c0807'; g.beginPath(); g.moveTo(x - 1.5, 64); g.quadraticCurveTo(x - .9 + k * .2, 64 - l * .5, x + k, 64 - l); g.quadraticCurveTo(x + 1.1 + k * .2, 64 - l * .5, x + 1.5, 64); g.fill(); }
+  g.fillStyle = '#0c0807'; g.fillRect(0, 62, 256, 2);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; cache.set('lash', t); return t;
 }
 const files = new Map();

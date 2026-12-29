@@ -92,7 +92,7 @@ def pallu(H,side=1,y0=None,th0=-.55,width=.2,tail=.75,n=70,m=26,gather=5,amp=.01
 class Head:
     def __init__(s,H):
         s.H=H;e=(H.J[BI['eyeL']]+H.J[BI['eyeR']])/2;s.e=e;k=H.scale;s.c=e+np.array([0,.022,-.085])*k
-        vi=np.unique(H.Fb);w=WEIGHTS[vi][:,[BI['head'],BI['jaw'],BI['neck']]].sum(1);vi=vi[w>.6];q=H.V[vi]-s.c;ear=(tm(vi)>.05)
+        vi=np.unique(H.Fb);w=WEIGHTS[vi][:,[BI['head'],BI['jaw'],BI['neck']]].sum(1);vi=vi[w>.6];q=H.V[vi]-s.c;ear=(tm(vi)>.05);s.ear=cKDTree(H.V[vi[tm(vi)>.12]])
         vi=vi[~ear];q=H.V[vi]-s.c;s.r=np.linalg.norm(q,axis=1);s.t=cKDTree(q/s.r[:,None]);s.vi=vi
     def R(s,d):
         dd,i=s.t.query(nrmz(d),6);w=1/(dd+.01)**2;w/=w.sum(-1,keepdims=True);return (s.r[i]*w).sum(-1)
@@ -104,7 +104,7 @@ class Head:
     def roots(s,n,seed=0,lo=.0,hi=1.):
         r=rng(seed);out=[]
         while len(out)<n:
-            d=nrmz(r.normal(size=(4000,3)));p=s.c+d*s.R(d)[:,None];m=s.mask(p);out+=list(p[(m>lo)&(m<hi)])
+            d=nrmz(r.normal(size=(4000,3)));p=s.c+d*s.R(d)[:,None];m=s.mask(p);de,_=s.ear.query(p);out+=list(p[(m>lo)&(m<hi)&(de>.007*s.H.scale)])
         P=np.array(out);  # thin to an even spread
         keep=[P[0]];D=np.linalg.norm(P-P[0],axis=1)
         for _ in range(min(n,len(P))-1):i=D.argmax();keep.append(P[i]);D=np.minimum(D,np.linalg.norm(P-P[i],axis=1))
@@ -119,15 +119,32 @@ def swept(hd,root,bun,via=None,n=16,lift=.004,end=0.,wob=.0,r=None):
     if via is not None:
         A=slerp(np.tile(nrmz(d0),(n,1)),np.tile(nrmz(via),(n,1)),t);D=nrmz(A*(1-t[:,None])+slerp(np.tile(nrmz(via),(n,1)),np.tile(nrmz(d1),(n,1)),t)*t[:,None])
     if wob:D=nrmz(D+wob*np.stack([np.sin(t*9+r[0]*9),np.sin(t*7+r[1]*9),np.sin(t*8+r[2]*9)],1)*np.sin(t*np.pi)[:,None])
-    R=hd.R(D)+lift*np.sin(np.clip(t*3,0,1)*np.pi/2);P=hd.c+D*R[:,None]
+    R=hd.R(D)+.0012+lift*(.25+.75*np.sin(np.clip(t*3,0,1)*np.pi/2));P=hd.c+D*R[:,None]
     if end:P=lerp(P,bun,(sst(1-end,1,t))[:,None])
     return P
-def finehair(H,hd,bun,n=420,seed=11,col=(.06,.04,.035),r0=.0011,band=.016,via=None,lift=.003):
-    r=rng(seed);it=[]
-    for p in hd.roots(n,seed,-.0015,band):
-        q=r.random(3);v=via(p) if via else None;P=swept(hd,p,bun,v,n=12,lift=lift+.004*q[0],end=.2,wob=.04,r=q);t=np.linspace(0,1,12);it.append(tube(P,r0*(.6+.8*q[1])*(.35+.65*sst(0,.3,t)),3))
-    return hairpart(H,it,'fine',col,.3,seed)
-def scalpcap(H,hd,off=.0025,col=(.05,.035,.03)):
+def ribbon(P,N,w,i,n=None):
+    """one card of hair along path P: three vertices across, rounded normals; uv.x holds the card number, uv.y runs root to tip"""
+    m=len(P);t=np.linspace(0,1,m);T=nrmz(np.gradient(P,axis=0));N=nrmz(N-T*(N*T).sum(1,keepdims=True));B=np.cross(T,N);w=np.broadcast_to(w,m)[:,None];V=[];Q=[]
+    for u in(-1,0,1):V.append(P+B*w*.5*u+N*w*.05*(1-abs(u)));Q.append(nrmz(N+B*u*.16))
+    V=np.stack(V,1).reshape(-1,3);Q=np.stack(Q,1).reshape(-1,3);uv=np.stack([np.tile(i+np.array([.02,.5,.98]),m),np.repeat(t,3)],1)
+    a=np.arange(m-1)[:,None]*3+np.array([[0,1]]);a=a.ravel();return V,np.stack([a,a+1,a+4,a+3],1),uv,Q
+def cards(H,items,name,col,rnd=.25,seed=0,W=None,sway=None):
+    r=rng(seed);V=np.concatenate([x[0] for x in items]);o=np.cumsum([0]+[len(x[0]) for x in items[:-1]]);F=np.concatenate([x[1]+k for x,k in zip(items,o)]);U=np.concatenate([x[2] for x in items]);N=np.concatenate([x[3] for x in items])
+    C=np.concatenate([np.tile(np.array(col)*(1+rnd*(r.random()*2-1)),(len(x[0]),1)) for x in items])
+    if W is None:W=np.zeros((len(V),len(BN)));W[:,BI['head']]=1
+    return Part(name,'strand',V,F,W,U,col=C,sway=sway,N=N,double=True)
+def comb(hd,p,bun,i,w,q,via=None,lift=.003,n=12,wob=.03,end=.2):
+    P=swept(hd,p,bun,via,n=n,lift=lift,end=end,wob=wob,r=q);t=np.linspace(0,1,n);return ribbon(P,nrmz(P-hd.c),w*(1-.45*sst(.6,1,t)),i)
+def backward(hd):
+    """comb over the crown instead of across the face"""
+    return lambda p:np.array([(p-hd.c)[0]*7,.95,-.15]) if p[2]>hd.c[2]-.01 and p[1]>hd.c[1] else (np.array([np.sign(p[0])*.95,.05,-.25]) if p[2]>hd.c[2]-.01 else None)
+def finehair(H,hd,bun,n=420,seed=11,col=(.06,.04,.035),r0=.0011,band=.016,via=None,lift=.0018):
+    """the hairline: many narrow cards with soft roots"""
+    r=rng(seed);it=[];k=H.scale
+    for i,p in enumerate(hd.roots(int(n*.8),seed,-.0045,band)):
+        q=r.random(3);it.append(comb(hd,p,bun,-i-1,(.0085+.004*q[1])*k,q,via(p) if via else None,lift+.0025*q[0]))
+    return cards(H,it,'fine',col,.10,seed)
+def scalpcap(H,hd,off=.0012,col=(.05,.035,.03)):
     Fb=H.Fb;m=hd.mask(H.V)+.004*np.sin(H.V[:,0]*400);e=tm(np.arange(len(H.V)))
     w=WEIGHTS[:,BI['head']]+WEIGHTS[:,BI['neck']];ok=((m>.007)&(w>.5)&(e<.2))[Fb].all(1);u,i=np.unique(Fb[ok],return_inverse=True)
     V=H.V[u]+H.N[u]*off;return Part('cap','hair',V,i.reshape(-1,4),WEIGHTS[u],col=np.array(col))
@@ -139,22 +156,25 @@ def hairpart(H,items,name='hair',col=(.10,.07,.055),rnd=.25,seed=0,rigid='head',
     return Part(name,'hair',V,F,W,U,col=C,sway=sway)
 def matted(H,hd,bun,n=150,r0=.0055,seed=0,col=(.10,.068,.05),loose=16,looselen=.26,bunr=.036,coils=3,beard=False):
     """ascetic's matted locks: ropes swept up into a coiled topknot"""
-    r=rng(seed);it=[]
-    for p in hd.roots(n,seed,.002):
-        q=r.random(3);P=swept(hd,p,bun,n=13,lift=.004+.007*q[0],end=.3,wob=.05,r=q);t=np.linspace(0,1,13)
-        rad=r0*(.75+.5*q[1])*(.22+.78*np.sin(np.clip(t*3,0,1)*np.pi/2))*(1+.14*np.sin(t*26+q[2]*9));it.append(tube(P,rad,6,flat=.72))
+    r=rng(seed);it=[];k_=H.scale
+    for i,p in enumerate(hd.roots(int(n*1.15),seed,.004)):
+        q=r.random(3);it.append(comb(hd,p,bun,i,(.014+.006*q[1])*k_,q,None,.0035+.0055*q[0],13,.045,.28))
+    locks=cards(H,it,'locks',col,.14,seed);it=[]
     ax=nrmz(bun-hd.c);u=nrmz(np.cross(ax,[1.,0,0]));v=np.cross(ax,u)
     for c in range(coils*3):
         k=c%3;h=(c//3);n_=46;a=np.linspace(0,2*np.pi*1.25,n_)+k*2.1+h;R=bunr*(1-.24*h)+.006*np.sin(a*3+k);z=.004+h*.017+.005*k+.004*np.sin(a*2+c)
         P=bun+ax*np.asarray(z)[:,None]+u*(np.cos(a)*R)[:,None]+v*(np.sin(a)*R)[:,None];it.append(tube(P,.0105*(1+.12*np.sin(a*7)),7,flat=.85))
     it.append(blob(bun+ax*.018,bunr*.95,2,(1,.9,1)))
-    main=hairpart(H,it,col=col,seed=seed);out=[main]
+    main=hairpart(H,it,col=col,seed=seed);out=[locks]+([main] if coils else [])
     if loose:
         it=[];ro=hd.roots(500,seed+5,.0,.03);ro=ro[ro[:,2]<hd.e[2]-.085*H.scale];ro=ro[r.permutation(len(ro))[:loose]];nk=H.J[BI['neck']];sw=[]
+        i=0
         for p in ro:
             q=r.random(3);L=looselen*(.6+.6*q[0]);t=np.linspace(0,1,15);d=nrmz((p-hd.c)*[1,0,1]);P=p+d*(.012*np.sin(t*np.pi*.5)+.012*q[1]*t)[:,None]-UP*(t*L)[:,None]+np.c_[np.sin(t*7+q[2]*9)*.006,0*t,np.cos(t*6+q[1]*9)*.004]
-            P=pushout(H,P,.012);it.append(tube(P,r0*(.95-.5*t)*(1+.12*np.sin(t*30)),6));sw+=list(np.repeat(t**1.5*.35,6))
-        V=merge(it)[0];W=H.wnear(V,8);tt=np.concatenate([np.repeat(np.linspace(0,1,15),6) for _ in ro]);hW=np.zeros_like(W);hW[:,BI['head']]=1;W=hW*(1-sst(.1,.8,tt))[:,None]*1+W*sst(.1,.8,tt)[:,None];out.append(hairpart(H,it,'loose',col,seed=seed+1,W=W,sway=np.array(sw)))
+            P=pushout(H,P,.010)
+            for k in range(3):
+                a=k*2.1+q[2]*6;sd=np.cross(d,UP);o=(d*np.cos(a)+sd*np.sin(a));it.append(ribbon(P+o*(.0035*(1-.4*t))[:,None]+sd*(.004*np.sin(t*5+a)*t)[:,None],np.tile(nrmz(o+d*.8),(15,1)),(.013+.006*q[1])*(1-.55*t**2),i));i+=1;sw+=list(np.repeat(t**1.5*.45,3))
+        V=np.concatenate([x[0] for x in it]);W=H.wnear(V,8);tt=np.tile(np.repeat(np.linspace(0,1,15),3),len(it));hW=np.zeros_like(W);hW[:,BI['head']]=1;f=sst(.1,.8,tt)[:,None];W=hW*(1-f)+W*f;out.append(cards(H,it,'loose',col,.25,seed+1,W=W,sway=np.array(sw)))
     return out
 def beard(H,hd,n=170,length=.07,seed=3,col=(.10,.07,.05),r0=.0024,musta=True,wild=.3,chin=1.6):
     """beard and moustache strands rooted on the jaw"""
@@ -163,19 +183,19 @@ def beard(H,hd,n=170,length=.07,seed=3,col=(.10,.07,.05),r0=.0024,musta=True,wil
     w=WEIGHTS[vi][:,[BI['head'],BI['jaw'],BI['neck']]].sum(1)
     jaw=(y<-.052-.0*z)&(y>-.118)&(z>-.085)&(w>.9)&(lip<.06)&((y<-.078)|(x>.034))&(y<-.035-.35*np.clip(.02-z,0,.05)*0)
     side=(x>.052)&(y<-.0)&(y>-.09)&(z>-.075)&(z<-.02)&(w>.9)&(tm(vi)<.02)
-    m=np.nonzero(jaw|side)[0];m=m[r.integers(0,len(m),n)];it=[];base=[]
+    m=np.nonzero(jaw|side)[0];m=m[r.integers(0,len(m),int(n*2.4))];it=[];base=[]
     def strand(o,N,L,out,rad):
         t=np.linspace(0,1,9);q=r.random(3)-.5;P=o+N*(out*np.sin(t*1.6))[:,None]*1.-UP*(t**1.25*L)[:,None]+np.c_[np.sin(t*5+q[0]*9)*.006*wild*t,0*t,(.02*t*L/.07+np.cos(t*4+q[1]*9)*.006*wild*t)]
-        it.append(tube(P,rad*(1-.75*t**1.5),4,flat=.7));base.append(o)
+        it.append(ribbon(P,np.tile(nrmz(N+[0,.15,.25]),(9,1)),rad*2.6*(1-.8*t**1.5),len(it)));base.append(o)
     jit=lambda:r.normal(size=3)*.0025
     for i in m:
         o=H.V[vi[i]]+jit()*[1,1,0];c=np.exp(-(x[i]/.03)**2);strand(o-H.N[vi[i]]*.002,H.N[vi[i]],length*(.35+.4*r.random()+chin*.5*c*(y[i]<-.07)),.009,r0*(.7+.6*r.random()))
     if musta:
-        mm=np.nonzero((np.abs(y+.0505)<.006)&(x<.030)&(z>-.0)&(lip<.12))[0];mm=mm[r.integers(0,len(mm),n//4)]
+        mm=np.nonzero((np.abs(y+.0505)<.006)&(x<.030)&(z>-.0)&(lip<.12))[0];mm=mm[r.integers(0,len(mm),int(n*.6))]
         for i in mm:
             o=H.V[vi[i]]+jit()*[1,.6,0];s_=np.sign(o[0]) or 1;t=np.linspace(0,1,8);L=.034*(.6+.7*r.random())
-            P=o+np.c_[s_*L*t,-.010*t-.018*t**2*(abs(o[0])/.02),.006*np.sin(t*2.2)-.012*t*t];P=pushout(H,P,.0035);it.append(tube(P,r0*(1-.7*t),4,flat=.7));base.append(o)
-    V=merge(it)[0];cnt=[len(v) for v,_,_ in it];B=np.repeat(np.array(base),cnt,0);W=H.wnear(B,4);M=H.mnear(B);p_=hairpart(H,it,'beard',col,.35,seed,W=W);p_.morphs=M;return p_
+            P=o+np.c_[s_*L*t,-.010*t-.018*t**2*(abs(o[0])/.02),.006*np.sin(t*2.2)-.012*t*t];P=pushout(H,P,.0035);it.append(ribbon(P,np.tile(nrmz(np.array([s_*.2,.2,1.])),(8,1)),r0*2.6*(1-.8*t),len(it)));base.append(o)
+    cnt=[len(x[0]) for x in it];B=np.repeat(np.array(base),cnt,0);W=H.wnear(B,4);M=H.mnear(B);p_=cards(H,it,'beard',col,.3,seed,W=W);p_.morphs=M;return p_
 def brows(H,hd,n=70,th=.0045,seed=2,col=(.07,.05,.04),r0=.00055,shape=(0,0)):
     from scipy.interpolate import griddata
     r=rng(seed);it=[];base=[]

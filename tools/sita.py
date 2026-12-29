@@ -1,4 +1,4 @@
-from wear import *; from skin import paint; import sys,pickle,os
+from wear import *; from skin import paint,split_face; import sys,pickle,os
 OUT='../web/assets/'
 H=Human(gender='female',age=25,muscle=.42,weight=.44,height=.6,prop=.9,race=(.1,.12,.78),cup=.45,firm=.8,detail={
  'head/head-oval':.6,'eyes/eye-scale-incr':.42,'eyes/eye-height2-incr':.25,'eyes/eye-corner2-up':.35,'mouth/mouth-lowerlip-volume-incr':.35,'mouth/mouth-upperlip-volume-incr':.25,'mouth/mouth-cupidsbow-incr':.4,
@@ -38,9 +38,9 @@ r=rng(4);nape=hd.c+np.array([0,-.045,-.100])*H.scale;it=[]
 for p in hd.roots(520,1,.0015):
     q=r.random(3);s_=1 if p[0]>=0 else -1;f=np.clip((p[2]-hd.c[2])/.09,0,1)
     via=np.array([s_*(.95),.25+.35*(p[1]-hd.c[1])/.1,-.15]) if p[1]>hd.c[1]-.02 else None
-    P=swept(hd,p,nape,via if f>.02 or abs(p[0])<.05 else None,n=18,lift=.006+.006*q[0]*np.clip((p[1]-hd.c[1])/.08,0,1),end=.18);t=np.linspace(0,1,18)
-    it.append(tube(P,.0042*(.75+.5*q[1])*(.18+.82*np.sin(np.clip(t*3.2,0,1)*np.pi/2)),5,flat=.5))
-hair=hairpart(H,it,col=(.052,.036,.032),rnd=.3)
+    P=swept(hd,p,nape,via,n=16,lift=.0045+.004*q[0]*np.clip((p[1]-hd.c[1])/.08,0,1),end=.18);t=np.linspace(0,1,16)
+    it.append(ribbon(P,nrmz(P-hd.c),(.012+.005*q[1])*(1-.45*sst(.6,1,t)),len(it)))
+hair=cards(H,it,'locks',(.052,.036,.032),.10)
 # braid down the back
 bl=.74;n=150;t=np.linspace(0,1,n);y=nape[1]-.012-t*bl;zb=[]
 for q in y:
@@ -59,14 +59,15 @@ for k in range(5):
 it.append(blob(nape,.024,2))
 bv=merge(it)[0];tt=np.clip((nape[1]-bv[:,1])/bl,0,1);Wb=H.wnear(np.c_[bv[:,0]*.3,bv[:,1],np.minimum(bv[:,2]+.03,0)],8,tors);hw=np.zeros_like(Wb);hw[:,BI['head']]=1;k=sst(.04,.22,tt)[:,None];Wb=hw*(1-k)+Wb*k
 br=hairpart(H,it,'braid',(.052,.036,.032),.12,W=Wb,sway=tt*.5)
-ties=[tube(cen[i]+np.c_[np.cos(np.linspace(0,2*np.pi,20,endpoint=False))*R[i]*1.8,0*np.zeros(20),np.sin(np.linspace(0,2*np.pi,20,endpoint=False))*R[i]*1.35],.0028,6,True) for i in(int(n*.93),int(n*.95),4,8)]
+ties=[tube(cen[i]+np.c_[np.cos(np.linspace(0,2*np.pi,20,endpoint=False))*R[i]*1.8,0*np.zeros(20),np.sin(np.linspace(0,2*np.pi,20,endpoint=False))*R[i]*1.35],.0028,6,True) for i in(int(n*.93),int(n*.95))]
 tp=ornament(H,ties,'braidgold',mask=tors);k=sst(.04,.22,np.clip((nape[1]-tp.V[:,1])/bl,0,1))[:,None];hw=np.zeros_like(tp.W);hw[:,BI['head']]=1;tp.W=hw*(1-k)+tp.W*k;parts.append(tp)
-parts+=[hair,br,finehair(H,hd,nape,520,col=(.05,.034,.03),via=lambda p:np.array([(1 if p[0]>=0 else -1)*.95,.25+.35*(p[1]-hd.c[1])/.1,-.15]) if p[1]>hd.c[1]-.02 else None),brows(H,hd,80,.0030,r0=.0005)]
+parts+=[hair,br,finehair(H,hd,nape,520,col=(.05,.034,.03),via=lambda p:np.array([(1 if p[0]>=0 else -1)*.95,.25+.35*(p[1]-hd.c[1])/.1,-.15]) if p[1]>hd.c[1]-.02 else None)]
 def hide(q):return (q[:,1]<ay-.022)&(q[:,1]>.10)&(np.abs(q[:,0])<np.where(q[:,1]>wy,H.J[BI['uarmL'],0]*.80,.30))&~(np.abs(q[:,0])>.255)
 full=H.body();b=cut(H.body(),H,hide)
-lash=[H.helper(['helper-%s-eyelashes-%d'%(s,k)],'lash') for s in 'lr' for k in(1,2)];teeth=H.helper(['helper-upper-teeth','helper-lower-teeth'],'teeth')
+lash=[H.helper(['helper-%s-eyelashes-%d'%(s,k)],'lash') for s in 'lr' for k in(2,)];teeth=H.helper(['helper-upper-teeth','helper-lower-teeth'],'teeth')
 parts=[b,*H.eyes(),*lash,teeth]+parts;bake_ao(parts,rays=32)
 if 'nopaint' not in sys.argv:
     full.ao=np.ones(len(full.V));m={v:i for i,v in enumerate(map(tuple,np.round(b.uv,6)))}
-    paint(H,b,OUT+'sita',base='#bd8257',lip='#9c4646',red='#b8503a',dark='#5e3324',male=False,kohl=.75,brow=.9,browcol='#1c110d',size=1536,scalp=(.05,.034,.03))
+    paint(H,b,OUT+'sita',base='#bd8257',lip='#9c4646',red='#b8503a',dark='#5e3324',male=False,kohl=.45,brow=1.2,browcol='#1c110d',size=1024,scalp=(.05,.034,.03))
+parts.append(split_face(b))
 export(OUT+'sita.bin',parts,H.J)

@@ -3,12 +3,12 @@
 <script type=module>
 import * as THREE from 'three';import * as C from './js/character.js';import {defs} from './js/cast.js';
 const q=new URLSearchParams(location.search),W=innerWidth,H=innerHeight;
-const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);document.body.append(r.domElement);
+const r=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});r.setSize(W,H);document.body.append(r.domElement);
 r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.0;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;
 const s=new THREE.Scene();s.background=new THREE.Color(+q.get('bg')||0x5a6458);
 const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(20,32,16),new THREE.ShaderMaterial({side:1,vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float h=p.y;vec3 c=mix(vec3(.13,.12,.07),vec3(.45,.62,.85),smoothstep(-.15,.5,h));c+=vec3(1.,.7,.4)*6.*pow(max(dot(p,normalize(vec3(.6,.6,.6))),0.),24.);gl_FragColor=vec4(c,1.);}'})));
 s.environment=new THREE.PMREMGenerator(r).fromScene(es).texture;s.environmentIntensity=.75;
-const k=new THREE.DirectionalLight(0xffe2b8,3.4);k.position.set(2,3.6,2.8);k.castShadow=true;k.shadow.mapSize.set(2048,2048);k.shadow.camera.left=k.shadow.camera.bottom=-1.6;k.shadow.camera.right=k.shadow.camera.top=1.6;k.shadow.bias=-.0004;k.shadow.normalBias=.012;k.target.position.y=1;s.add(k,k.target);
+const k=new THREE.DirectionalLight(0xffe2b8,3.4);k.position.set(2,3.2,2.8);k.castShadow=true;k.shadow.mapSize.set(2048,2048);k.shadow.camera.left=k.shadow.camera.bottom=-1.6;k.shadow.camera.right=k.shadow.camera.top=1.6;k.shadow.bias=-.0004;k.shadow.normalBias=.012;k.target.position.y=1;s.add(k,k.target);
 const b=new THREE.DirectionalLight(0x9cc4ff,1.6);b.position.set(-2.5,2.5,-3);s.add(b);
 const f=new THREE.Mesh(new THREE.CircleGeometry(4,40),new THREE.MeshStandardMaterial({color:0x6b6350,roughness:1}));f.rotation.x=-Math.PI/2;f.receiveShadow=true;s.add(f);
 {const P=await import('./js/anim.js');await P.loadAnims();}
@@ -19,6 +19,7 @@ for(const [i,n] of names.entries()){const c=await defs[n]();c.root.position.x=(i
  if(q.get('pose')){const P=await import('./js/anim.js');await P.loadAnims();P.applyPose(c,q.get('pose'),+q.get('t')||0);}
  c.root.rotation.y=+q.get('ry')||0;}
 const cam=new THREE.PerspectiveCamera(+q.get('fov')||30,W/H,.05,100);const [x,y,z]=(q.get('cam')||'0,1.2,4.6').split(',').map(Number);const [a,bb,d]=(q.get('at')||'0,.95,0').split(',').map(Number);cam.position.set(x,y,z);cam.lookAt(a,bb,d);
+if(q.get('head')){const [d,az,el=0]=q.get('head').split(',').map(Number);const c=chars[0];c.root.updateMatrixWorld(true);const b=c.bones[q.get('bone')||'eyeL'],p=new THREE.Vector3();b.getWorldPosition(p);if(!q.get('bone')){const p2=new THREE.Vector3();c.bones.eyeR.getWorldPosition(p2);p.add(p2).multiplyScalar(.5);p.y-=.02;}cam.position.set(p.x+Math.sin(az)*d,p.y+el*d,p.z+Math.cos(az)*d);cam.lookAt(p);}
 await new Promise(e=>{THREE.DefaultLoadingManager.onLoad=e;setTimeout(e,2500)});await new Promise(e=>setTimeout(e,200));
 C.wind.value=1;r.render(s,cam);r.render(s,cam);window.done=1;
 </script>

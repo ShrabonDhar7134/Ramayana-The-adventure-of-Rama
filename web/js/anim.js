@@ -13,7 +13,7 @@ const E = new T.Euler();
 export class Animator {
   constructor(ch) {
     this.c = ch; this.k = 0; this.layers = []; this.upper = null; this.t = Math.random() * 9; this.leg = (ch.abs.thighL.y - ch.abs.footL.y) / DB.legs; this.hip0 = ch.abs.hips.y;
-    this.gaze = null; this.gazeW = 0; this.curl = .32; this.curlR = null; this.curlL = null; this.nextBlink = 2; this.blinkT = 9; this.ik = {}; this.lean = 0; this.breath = 1; this.expr = {}; this.exprNow = {}; this.talk = 0; this.post = null;
+    this.gaze = null; this.gazeW = 0; this.curl = .32; this.curlR = null; this.curlL = null; this.nextBlink = 2; this.blinkT = 9; this.ik = {}; this.lean = 0; this.breath = 1; this.expr = {}; this.exprNow = {}; this.talk = 0; this.post = null; this.sp = null; this.nod = 0; this.sac = [0, 0]; this.nextSac = 1; this.seed = Math.random() * 90; this.mouth = { open: 0, pucker: 0, stretch: 0, press: 0 };
     this.legSpread = .0;
   }
   play(name, { fade = .3, speed = 1, loop = true, at = 0, onEnd = null, hold = true } = {}) {
@@ -42,24 +42,31 @@ export class Animator {
     if (this.upper) { const U = this.upper; U.t += dt * U.speed; if (U.to != null) U.t = Math.min(U.t, U.to); U.w = U.out ? U.w - dt / U.fade : Math.min(1, U.w + dt / U.fade); if (!U.loop && U.to == null && U.t > U.c.dur - U.fade && !U.out) { U.out = true; U.onEnd && U.onEnd(); } if (U.out && U.w <= 0) this.upper = null; }
     const s = this.leg; B.hips.position.set(hx * s, this.hip0 + (hy - DB.hipRest) * s, hz * s);
     // fingers: relaxed curl, or grip
-    for (const S of 'LR') { const g = this['curl' + S] ?? this.curl, m = S === 'L' ? 1 : -1; for (let f = 2; f <= 5; f++) for (let k = 1; k <= 3; k++) { const a = g * (.55 + .13 * f) * (k === 1 ? .8 : 1.1); B[`f${f}${k}${S}`].quaternion.setFromAxisAngle(this.c.curlAxis[S], a * 1.25); }
-      for (let k = 1; k <= 3; k++) B[`f1${k}${S}`].quaternion.setFromAxisAngle(this.c.thumbAxis[S], g * .5 * (k === 1 ? .5 : 1)); }
+    for (const S of 'LR') { const g = this['curl' + S] ?? this.curl, F = this.c.fing[S], live = this['curl' + S] == null && g < .6, sd = this.seed + (S === 'L' ? 0 : 31), tk = live ? this.talk : 0;
+      const ease = live ? Math.sin(this.t * .37 + sd) * .05 - tk * (.10 + .10 * Math.sin(this.t * 1.9 + sd)) : 0;
+      for (let f = 2; f <= 5; f++) { const u = g + ease + (live ? Math.sin(this.t * (.5 + .13 * f) + sd + f * 1.7) * .035 : 0), fan = .60 + .13 * f; qd.setFromAxisAngle(F.n, F.add[f] * T.MathUtils.clamp(.72 + g * .4 - tk * .25, 0, 1));
+        for (let k = 1; k <= 3; k++) { const a = u * fan * (k === 1 ? .85 : k === 2 ? 1.45 : .85) * 1.15, q = B[`f${f}${k}${S}`].quaternion; q.setFromAxisAngle(F.axis, a); if (k === 1) q.multiply(qd); } }
+      const th = T.MathUtils.clamp(.62 + g * .3 - tk * .2, 0, 1); B['f11' + S].quaternion.setFromAxisAngle(this.c.thumbAxis[S], .12 + g * .45).multiply(qd.setFromAxisAngle(F.n, F.add[1] * th)); for (let k = 2; k <= 3; k++) B[`f1${k}${S}`].quaternion.setFromAxisAngle(F.thumbFlex, .10 + g * .45); }
     // breathing
     const br = Math.sin(this.t * 1.7) * .012 * this.breath; E.set(-br * 1.4, 0, 0); B.chest.quaternion.multiply(qa.setFromEuler(E)); E.set(br, 0, 0); B.neck.quaternion.multiply(qa.setFromEuler(E));
     if (this.lean) { E.set(this.lean, 0, 0); B.spine.quaternion.multiply(qa.setFromEuler(E)); }
     if (this.post) this.post(B, dt);
+    // the head is never quite still: slow drift, and small beats on stressed syllables
+    { const t = this.t, d = this.seed; this.nod += ((this.sp ? this.sp.beat : 0) - this.nod) * Math.min(1, dt * 9); this.hx = Math.sin(t * .61 + d) * .010 + Math.sin(t * 1.37 + d * 2) * .006 + this.nod * .055; this.hy = Math.sin(t * .43 + d * 3) * .018 + (this.talk ? Math.sin(t * 1.15 + d) * .035 * this.talk : 0); this.hz = Math.sin(t * .35 + d * 5) * .014 + (this.talk ? Math.sin(t * .8 + d * 2) * .025 * this.talk : 0); }
     this._gaze(dt); this.c.root.updateMatrixWorld(true);
     for (const k in this.ik) if (this.ik[k]) this._ik(k, this.ik[k]);
     this._face(dt);
   }
   _gaze(dt) {
-    this.gazeW += ((this.gaze ? 1 : 0) - this.gazeW) * Math.min(1, dt * 3.5); const B = this.c.bones; if (this.gazeW < .01) { B.eyeL.quaternion.identity(); B.eyeR.quaternion.identity(); return; }
-    const g = this.gaze || this._lg; if (!g) return; this._lg = g; const target = g.isVector3 ? g : g.getWorldPosition(vd);
+    this.gazeW += ((this.gaze ? 1 : 0) - this.gazeW) * Math.min(1, dt * 3.5); const B = this.c.bones; this.nextSac -= dt; if (this.nextSac < 0) { const w = this.gaze ? .035 : .10; this.nextSac = .35 + Math.random() * (this.gaze ? 1.6 : 2.4); this.sac = Math.random() < .45 ? [0, 0] : [(Math.random() - .5) * 2 * w, (Math.random() - .5) * w]; }
+    this._sx = T.MathUtils.lerp(this._sx || 0, this.sac[0], Math.min(1, dt * 22)); this._sy = T.MathUtils.lerp(this._sy || 0, this.sac[1], Math.min(1, dt * 22)); const live = () => { E.set(this.hx || 0, this.hy || 0, this.hz || 0, 'YXZ'); B.head.quaternion.multiply(qa.setFromEuler(E)); };
+    if (this.gazeW < .01) { E.set(this._sy, this._sx, 0, 'YXZ'); B.eyeL.quaternion.setFromEuler(E); B.eyeR.quaternion.setFromEuler(E); this.eyeP = this._sy; live(); return; }
+    const g = this.gaze || this._lg; if (!g) { live(); return; } this._lg = g; const target = g.isVector3 ? g : g.getWorldPosition(vd);
     this.c.root.updateMatrixWorld(true); const h = B.head; h.getWorldPosition(va); va.y += .08; h.parent.getWorldQuaternion(qa); vb.copy(target).sub(va).applyQuaternion(qa.invert()).normalize();
     let yaw = Math.atan2(vb.x, vb.z), pit = -Math.asin(T.MathUtils.clamp(vb.y, -1, 1)); yaw = T.MathUtils.clamp(yaw, -1.05, 1.05); pit = T.MathUtils.clamp(pit, -.55, .6);
     this._y = T.MathUtils.lerp(this._y ?? yaw, yaw, Math.min(1, dt * 5)); this._p = T.MathUtils.lerp(this._p ?? pit, pit, Math.min(1, dt * 5));
     E.set(this._p * .3, this._y * .32, 0, 'YXZ'); B.neck.quaternion.slerp(qb.setFromEuler(E), this.gazeW * .85); E.set(this._p * .55, this._y * .5, 0, 'YXZ'); h.quaternion.slerp(qb.setFromEuler(E), this.gazeW * .9);
-    E.set(this._p * .3, this._y * .22 + Math.sin(this.t * .9) * .02, 0, 'YXZ'); B.eyeL.quaternion.setFromEuler(E); B.eyeR.quaternion.setFromEuler(E);
+    this.eyeP = this._p * .3 * this.gazeW + this._sy; E.set(this.eyeP, this._y * .22 * this.gazeW + this._sx, 0, 'YXZ'); B.eyeL.quaternion.setFromEuler(E); B.eyeR.quaternion.setFromEuler(E); live();
   }
   // o: {pos:Vector3 world, pole:Vector3 dir world, w, rot:Quaternion world hand rotation}
   _ik(k, o) {
@@ -75,14 +82,26 @@ export class Animator {
   _face(dt) {
     this.nextBlink -= dt; if (this.nextBlink < 0) { this.nextBlink = 1.6 + Math.random() * 4; this.blinkT = 0; } this.blinkT += dt; const b = this.blinkT < .07 ? this.blinkT / .07 : Math.max(0, 1 - (this.blinkT - .07) / .12);
     for (const k of ['smile', 'sad', 'browIn', 'browUp', 'browDown', 'wide', 'squint', 'press', 'sneer', 'stretch', 'pucker', 'closed', 'open']) { const v = this.expr[k] || 0, n = this.exprNow[k] ?? 0; if (v !== n) this.exprNow[k] = Math.abs(v - n) < .003 ? v : n + (v - n) * Math.min(1, dt * 5); }
-    const x = this.exprNow; for (const k in x) if (k !== 'closed' && k !== 'open') this.c.setFace(k, x[k]); this.c.setFace('blink', Math.max(b, x.closed || 0));
-    const tk = this.talk > 0 ? Math.max(0, Math.sin(this.t * 13) * .5 + Math.sin(this.t * 7.3) * .35 + .12) * .34 * this.talk : 0; this.c.setFace('open', (x.open || 0) + tk); if (tk) this.c.setFace('pucker', (x.pucker || 0) + Math.max(0, Math.sin(this.t * 5.1)) * .25 * this.talk);
+    const x = this.exprNow, m = this.mouth, want = this._viseme(dt), r = Math.min(1, dt * 16); for (const k in m) m[k] += (want[k] - m[k]) * r;
+    const n = i => Math.sin(this.t * (.31 + i * .17) + this.seed * (i + 1)) * Math.sin(this.t * (.13 + i * .07) + i), acc = this.nod, F = (k, v) => this.c.setFace(k, T.MathUtils.clamp(v, 0, 1.2));
+    F('smile', (x.smile || 0) + Math.max(0, n(1)) * .05); F('sad', x.sad || 0); F('browIn', (x.browIn || 0) + Math.max(0, n(2)) * .12 + (x.browIn > .3 ? acc * .25 : 0)); F('browUp', (x.browUp || 0) + Math.max(0, n(3)) * .10 + (x.browDown > .3 ? 0 : acc * .45)); F('browDown', (x.browDown || 0) + (x.browDown > .3 ? acc * .3 : 0));
+    F('wide', (x.wide || 0) + acc * .12); F('squint', (x.squint || 0) + Math.max(0, n(4)) * .12 + (x.smile || 0) * .25); F('sneer', x.sneer || 0); F('press', (x.press || 0) * (1 - m.open * 2) + m.press + Math.max(0, n(5)) * .06); F('stretch', (x.stretch || 0) + m.stretch); F('pucker', (x.pucker || 0) + m.pucker); F('open', (x.open || 0) + m.open);
+    this.c.lid = .16 + T.MathUtils.clamp((this.eyeP || 0) * .9, -.12, .35); this.c.setFace('blink', Math.max(b, x.closed || 0));
   }
+  // Lines are spoken as mouth shapes read from their own spelling, spread over the time the subtitle is up.
+  speak(text, dur) { const L = []; for (const w of text.toLowerCase().split(/\s+/)) { let first = true; const big = w.length > 4; for (const g of w.match(/[aeiouy]+|[mbp]|[fvw]|[^aeiouymbpfvw]+/g) || []) { const v = /^[aeiouy]/.test(g); L.push(v ? { k: /[ou]/.test(g) ? 'o' : /[ei y]/.test(g) ? 'e' : 'a', d: 1.25, beat: first && big ? 1 : 0 } : { k: /[mbp]/.test(g) ? 'm' : /[fvw]/.test(g) ? 'f' : 'c', d: .7, beat: 0 }); if (v) first = false; } L.push({ k: /[,.;:?!]$/.test(w) ? '_' : 'c', d: /[.?!]$/.test(w) ? 3.2 : /[,;:]$/.test(w) ? 1.8 : .35, beat: 0 }); }
+    const sum = L.reduce((a, x) => a + x.d, 0) || 1; let t = 0; for (const x of L) { x.t = t; t += x.d / sum * dur; } this.sp = { L, t: 0, i: 0, dur, beat: 0 }; }
+  _viseme(dt) { const V = Animator.VIS, S = this.sp; if (this.talk <= 0) { this.sp = null; return V._; } if (!S || S.t > S.dur) { if (S) { S.beat = 0; return V._; } const q = Math.sin(this.t * 9 + this.seed) + Math.sin(this.t * 5.7); return q > .9 ? V.a : q > .2 ? V.e : q > -.6 ? V.c : V.m; }
+    S.t += dt; while (S.i < S.L.length - 1 && S.L[S.i + 1].t <= S.t) S.i++; const x = S.L[S.i]; S.beat = x.beat; return V[x.k]; }
   twist() { // share hand roll with the forearm so cuffs do not candy-wrap
   }
 }
+Animator.VIS = { _: { open: 0, pucker: 0, stretch: 0, press: 0 }, a: { open: .34, pucker: 0, stretch: .06, press: 0 }, e: { open: .17, pucker: 0, stretch: .30, press: 0 }, o: { open: .21, pucker: .55, stretch: 0, press: 0 }, m: { open: 0, pucker: .08, stretch: 0, press: .45 }, f: { open: .05, pucker: .15, stretch: 0, press: .15 }, c: { open: .09, pucker: .05, stretch: .10, press: 0 } };
 export function prepare(ch) { // finger axes from the rest pose
-  ch.curlAxis = {}; ch.thumbAxis = {}; for (const S of 'LR') { const A = ch.abs, d = A['f33' + S].clone().sub(A['f31' + S]).normalize(), across = A['f51' + S].clone().sub(A['f21' + S]).normalize(); const palm = d.clone().cross(across).normalize(); ch.curlAxis[S] = across.clone().addScaledVector(d, -across.dot(d)).normalize().multiplyScalar(S === 'L' ? -1 : -1); ch.thumbAxis[S] = d.clone().multiplyScalar(S === 'L' ? 1 : -1); ch['palm' + S] = palm; }
+  ch.curlAxis = {}; ch.thumbAxis = {}; for (const S of 'LR') { const A = ch.abs, d = A['f33' + S].clone().sub(A['f31' + S]).normalize(), across = A['f51' + S].clone().sub(A['f21' + S]).normalize(); const palm = d.clone().cross(across).normalize(); ch.curlAxis[S] = across.clone().addScaledVector(d, -across.dot(d)).normalize().multiplyScalar(S === 'L' ? -1 : -1); ch.thumbAxis[S] = d.clone().multiplyScalar(S === 'L' ? 1 : -1); ch['palm' + S] = palm;
+    // resting hands: fingers lie together and the thumb comes in, instead of the flat splay of the sculpt
+    const n = ch.curlAxis[S].clone().cross(d).normalize(), dir = (f, a = 1, b = 3) => { const v = A[`f${f}${b}${S}`].clone().sub(A[`f${f}${a}${S}`]); return v.addScaledVector(n, -v.dot(n)).normalize(); }, d3 = dir(3), sg = v => Math.atan2(v.clone().cross(d3).dot(n), v.dot(d3)), add = { 1: sg(dir(1)) };
+    for (let f = 2; f <= 5; f++) add[f] = sg(dir(f)); (ch.fing ||= {})[S] = { n, add, axis: ch.curlAxis[S], thumbFlex: n.clone().multiplyScalar(Math.sign(add[1])).addScaledVector(ch.curlAxis[S], .6).normalize() }; }
   ch.anim = new Animator(ch); return ch;
 }
 export function applyPose(ch, name, t) { if (!ch.anim) prepare(ch); const [a, up] = name.split('+'); ch.anim.play(a, { loop: true, at: t }); if (up) { ch.anim.playUpper(up, { at: t, to: t }); ch.anim.upper.w = 1; } ch.anim.update(.0001); if (ch.updateTrueForm) { ch.setTrueForm(ch.tf ?? 1.4); ch.updateTrueForm(1); } }

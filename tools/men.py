@@ -1,4 +1,4 @@
-from wear import *; from skin import paint; import sys,pickle,os
+from wear import *; from skin import paint,split_face; import sys,pickle,os
 OUT='../web/assets/';who=sys.argv[1]
 CFG=dict(
  rama=dict(h=dict(gender='male',age=26,muscle=.80,weight=.46,height=.66,prop=1,race=(.12,.12,.76),detail={'torso/torso-vshape-incr':.45,'torso/torso-muscle-pectoral-incr':.3,'stomach/stomach-tone-incr':.7,'torso/torso-scale-horiz-incr':.15,'head/head-oval':.55,'eyes/eye-scale-incr':.26,'eyes/eye-corner2-up':.2,'mouth/mouth-lowerlip-volume-incr':.25,'mouth/mouth-cupidsbow-incr':.4,'nose/nose-hump-decr':.3,'nose/nose-scale-horiz-decr':.2,'nose/nose-point-width-decr':.25,'chin/chin-jaw-drop-decr':.1,'chin/chin-prominent-incr':.25,'cheek/cheek-bones-incr':.35,'mouth/mouth-angles-up':.2,'neck/neck-scale-horiz-incr':.2}),
@@ -59,10 +59,11 @@ P=np.array(P);n_=nrmz((P-P.mean(0))*[1,0,1]);b_=nrmz(np.cross(np.gradient(P,axis
 # hair
 bun=hd.c+nrmz(np.array([0,1.,-.42]))*(hd.R(np.array([[0,1.,-.42]]))[0]+.012)
 parts+=matted(H,hd,bun,n=270,seed=c['seed'],col=c['hair'],loose=18,looselen=.24)
-parts+=[finehair(H,hd,bun,col=np.array(c['hair'])*.9),brows(H,hd,95,.0046,col=(.045,.035,.035) if who=='rama' else (.07,.045,.035),r0=.0006)]
+parts+=[finehair(H,hd,bun,col=np.array(c['hair'])*.9)]
 full=H.body();top_=wy-.05
 b=cut(H.body(),H,lambda q:(q[:,1]<top_)&(q[:,1]>hem+.10)&(np.abs(q[:,0])<.30)&~((np.abs(q[:,0])>.27)))
-lash=[H.helper(['helper-%s-eyelashes-%d'%(s,k)],'lash') for s in 'lr' for k in(1,2)];teeth=H.helper(['helper-upper-teeth','helper-lower-teeth'],'teeth')
+lash=[H.helper(['helper-%s-eyelashes-%d'%(s,k)],'lash') for s in 'lr' for k in(2,)];teeth=H.helper(['helper-upper-teeth','helper-lower-teeth'],'teeth')
 parts=[b,*H.eyes(),*lash,teeth]+parts;bake_ao(parts,rays=32)
-if 'nopaint' not in sys.argv:paint(H,b,OUT+who,size=1536,male=True,vein=.5,scalp=np.array(c['hair'])*.9,**c['skin'])
+if 'nopaint' not in sys.argv:paint(H,b,OUT+who,size=1024,male=True,vein=.5,scalp=np.array(c['hair'])*.9,**c['skin'])
+parts.append(split_face(b))
 export(OUT+who+'.bin',parts,H.J)

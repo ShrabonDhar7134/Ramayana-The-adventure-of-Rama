@@ -1,9 +1,9 @@
 // Ravana's true form (Aranya 49): ten heads and twenty arms, grown from the same sculpt.
 import * as T from 'three';
-const HEADPARTS = ['xhead', 'eyeL', 'eyeR', 'fine', 'beard', 'crown', 'crowngem', 'brows', 'helper-l-eyelashes-2', 'helper-r-eyelashes-2'];
+const HEADPARTS = ['xhead', 'xface', 'eyeL', 'eyeR', 'fine', 'beard', 'crown', 'crowngem', 'helper-l-eyelashes-2', 'helper-r-eyelashes-2'];
 const ARM = ['uarm', 'farm', 'ftw', 'hand']; for (let f = 1; f <= 5; f++) for (let k = 1; k <= 3; k++) ARM.push(`f${f}${k}`);
 export function tenHeads(c) {
-  for (const n of ['xhead', 'xarmL', 'xarmR']) c.meshes[n].visible = false; if (c.meshes.armor) c.meshes.armor.visible = false;
+  for (const n of ['xhead', 'xface', 'xarmL', 'xarmR']) c.meshes[n].visible = false; if (c.meshes.armor) c.meshes.armor.visible = false;
   const grp = [], nk = c.bones.neck, o = c.abs.neck, s = c.abs.head.y / 1.72;
   [1, -1, 2, -2, 3, -3, 4, -4, 5].forEach((k, i) => {
     const g = new T.Group(), a = Math.abs(k); g.position.set(k * .134 * s, (.030 + .012 * a - .0042 * a * a) * s, (-.030 * a - .012) * s); g.rotation.set(0, k * .17, -k * .035); const S = .90 - .02 * a; g.scale.setScalar(S);

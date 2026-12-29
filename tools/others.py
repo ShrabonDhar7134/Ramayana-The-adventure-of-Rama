@@ -1,12 +1,12 @@
-from wear import *; from skin import paint; import sys,pickle,os
+from wear import *; from skin import paint,split_face; import sys,pickle,os
 OUT='../web/assets/';who=sys.argv[1]
 RV={'torso/torso-vshape-incr':.5,'torso/torso-muscle-pectoral-incr':.5,'head/head-square':.35,'eyes/eye-scale-incr':.2,'eyebrows/eyebrows-angle-up':.5,'eyebrows/eyebrows-trans-down':.55,'nose/nose-hump-incr':.45,'nose/nose-scale-vert-incr':.2,'chin/chin-bones-incr':.6,'chin/chin-prominent-incr':.5,'chin/chin-width-incr':.35,'cheek/cheek-bones-incr':.6,'mouth/mouth-scale-horiz-incr':.3,'neck/neck-scale-horiz-incr':.5,'mouth/mouth-angles-down':.15,'eyes/eye-corner2-up':.6}
 CFG=dict(
- ravana=dict(h=dict(gender='male',age=38,muscle=.96,weight=.58,height=.86,prop=.9,race=(.2,.1,.7),detail=RV),scale=1.12,skin=dict(base='#4b3b3d',lip='#5f2f30',red='#7c3027',dark='#1c1113',sheen='#6a5a70',brow=1.6,browcol='#070505',stubble=.35,age=.35,vein=.35,scars=5,kohl=.8,browshape=(0,-1)),hair=(.035,.028,.028),seed=21),
- mendicant=dict(h=dict(gender='male',age=44,muscle=.62,weight=.5,height=.66,prop=.8,race=(.2,.1,.7),detail=RV),scale=1.,skin=dict(base='#8a5c41',lip='#7a433b',red='#95452f',dark='#3a2018',brow=1.45,browcol='#120c0a',stubble=.4,age=.5,vein=.6,browshape=(0,-.6)),hair=(.055,.04,.035),seed=22),
+ ravana=dict(h=dict(gender='male',age=38,muscle=.96,weight=.58,height=.86,prop=.9,race=(.2,.1,.7),detail=RV),scale=1.12,skin=dict(base='#4b3b3d',lip='#5f2f30',red='#7c3027',dark='#1c1113',sheen='#6a5a70',brow=1.6,browcol='#070505',stubble=.55,age=.35,vein=.35,scars=5,kohl=.8,browshape=(0,-1)),hair=(.035,.028,.028),seed=21),
+ mendicant=dict(h=dict(gender='male',age=44,muscle=.62,weight=.5,height=.66,prop=.8,race=(.2,.1,.7),detail=RV),scale=1.,skin=dict(base='#8a5c41',lip='#7a433b',red='#95452f',dark='#3a2018',brow=1.45,browcol='#120c0a',stubble=.55,age=.5,vein=.6,browshape=(0,-.6)),hair=(.055,.04,.035),seed=22),
  maricha=dict(h=dict(gender='male',age=66,muscle=.62,weight=.30,height=.74,prop=.55,race=(.3,.1,.6),detail={'head/head-triangular':.4,'cheek/cheek-volume-decr':.7,'cheek/cheek-bones-incr':.8,'eyes/eye-push1-in':.4,'eyes/eye-scale-incr':.25,'nose/nose-hump-incr':.6,'nose/nose-scale-vert-incr':.3,'ears/ear-shape-pointed':.9,'ears/ear-scale-incr':.3,'eyebrows/eyebrows-trans-down':.3,'chin/chin-prominent-incr':.3,'stomach/stomach-tone-incr':.8}),scale=1.05,skin=dict(base='#66604f',lip='#5d463f',red='#7a5340',dark='#29251e',sheen='#8a927a',brow=1.7,browcol='#6f6a60',age=1.1,vein=1.2),hair=(.36,.33,.29),seed=23),
  surpa=dict(h=dict(gender='female',age=48,muscle=.62,weight=.52,height=.72,prop=.35,race=(.4,.1,.5),cup=.4,firm=.4,detail={'head/head-triangular':.3,'cheek/cheek-bones-incr':.8,'cheek/cheek-volume-decr':.5,'eyes/eye-scale-incr':.45,'eyes/eye-corner2-up':.8,'eyebrows/eyebrows-angle-up':.7,'mouth/mouth-scale-horiz-incr':.6,'chin/chin-prominent-incr':.5,'ears/ear-shape-pointed':.7,'nose/nose-scale-vert-decr':.5,'nose/nose-scale-depth-decr':.8}),scale=1.02,skin=dict(base='#6d4f40',lip='#6a2a28',red='#8a3527',dark='#2a1813',male=False,brow=1.5,browcol='#120a08',age=.6,kohl=.8,vein=.4),hair=(.24,.085,.04),seed=24),
- akampana=dict(h=dict(gender='male',age=40,muscle=.8,weight=.62,height=.7,prop=.5,race=(.35,.15,.5),detail={'head/head-round':.4,'nose/nose-scale-horiz-incr':.6,'chin/chin-width-incr':.5,'eyebrows/eyebrows-trans-down':.5,'ears/ear-shape-pointed':.8,'mouth/mouth-scale-horiz-incr':.4,'eyes/eye-scale-incr':.2}),scale=1.03,skin=dict(base='#5c5348',lip='#5a3a34',red='#7a4634',dark='#241f1a',brow=1.6,browcol='#0e0b09',stubble=.5,age=.5,vein=.8),hair=(.05,.036,.03),seed=25),
+ akampana=dict(h=dict(gender='male',age=40,muscle=.8,weight=.62,height=.7,prop=.5,race=(.35,.15,.5),detail={'head/head-round':.4,'nose/nose-scale-horiz-incr':.6,'chin/chin-width-incr':.5,'eyebrows/eyebrows-trans-down':.5,'ears/ear-shape-pointed':.8,'mouth/mouth-scale-horiz-incr':.4,'eyes/eye-scale-incr':.2}),scale=1.03,skin=dict(base='#5c5348',lip='#5a3a34',red='#7a4634',dark='#241f1a',brow=1.6,browcol='#0e0b09',stubble=.55,age=.5,vein=.8),hair=(.05,.036,.03),seed=25),
  vanara=dict(h=dict(gender='male',age=32,muscle=.9,weight=.55,height=.55,prop=.5,race=(.6,.1,.3),detail={'nose/nose-scale-horiz-incr':.9,'nose/nose-scale-depth-decr':.7,'mouth/mouth-scale-horiz-incr':.8,'mouth/mouth-trans-forward':1.,'eyebrows/eyebrows-trans-down':.6,'ears/ear-scale-incr':.6,'chin/chin-prominent-decr':.5}),scale=.98,skin=dict(base='#7d5230',lip='#6a3a2a',red='#94482a',dark='#2f1c10',brow=2.2,browcol='#4a2a12',stubble=.9,age=.3),hair=(.30,.16,.06),seed=26))
 c=CFG[who];H=Human(scale=c['scale'],**c['h']);hd=Head(H);k_=H.scale;fem=c['h']['gender']=='female'
 wy=H.J[BI['spine2'],1]-(.035 if fem else .07);kn=H.J[BI['shinL'],1];ay=H.J[BI['uarmL'],1]-.055
@@ -56,7 +56,7 @@ bun=hd.c+nrmz(np.array([0,1.,-.42]))*(hd.R(np.array([[0,1.,-.42]]))[0]+.012);hc=
 if who=='ravana':
     royal(2);crown(h=.21)
     for s_ in(1,-1):Gh+=earring(H,s_,.021)
-    parts+=[finehair(H,hd,hd.c+np.array([0,-.06,-.115])*k_,700,21,hc,.0022,.05),beard(H,hd,260,.035,3,hc,.0022,True,.3,1.2)]
+    parts+=[finehair(H,hd,hd.c+np.array([0,-.06,-.115])*k_,700,21,hc,.0022,.05,via=backward(hd)),beard(H,hd,260,.035,3,hc,.0022,True,.3,1.2)]
     # shoulder-length hair behind the neck
     L=matted(H,hd,bun,n=20,seed=5,col=hc,loose=42,looselen=.26,r0=.007);parts.append(L[1])
     # breastplate for the battle
@@ -73,7 +73,7 @@ elif who=='surpa':
     royal(1);L=matted(H,hd,hd.c+np.array([0,-.03,-.12])*k_,n=190,seed=24,col=hc,loose=90,looselen=.42,r0=.0065,coils=1,bunr=.02);parts+=L+[finehair(H,hd,hd.c+np.array([0,-.03,-.12])*k_,400,3,hc)]
     for s_ in(1,-1):Gh+=earring(H,s_,.024)
 elif who=='akampana':
-    royal(1);parts+=[finehair(H,hd,hd.c+np.array([0,-.06,-.115])*k_,600,21,hc,.0022,.05),beard(H,hd,260,.05,3,hc,.0024)];L=matted(H,hd,bun,n=20,seed=5,col=hc,loose=30,looselen=.2,r0=.007);parts.append(L[1]);crown(h=.10)
+    royal(1);parts+=[finehair(H,hd,hd.c+np.array([0,-.06,-.115])*k_,600,21,hc,.0022,.05,via=backward(hd)),beard(H,hd,260,.05,3,hc,.0024)];L=matted(H,hd,bun,n=20,seed=5,col=hc,loose=30,looselen=.2,r0=.007);parts.append(L[1]);crown(h=.10)
     for s_ in(1,-1):Gh+=earring(H,s_,.018)
 if who=='vanara':
     parts+=[finehair(H,hd,hd.c+np.array([0,-.06,-.115])*k_,260,21,hc,.0046,.09),beard(H,hd,200,.05,3,hc,.0045)]
@@ -85,16 +85,16 @@ if G:parts.append(ornament(H,G,'gold'));
 if Gem:parts.append(ornament(H,Gem,'gems','gem'))
 if Gh:parts.append(ornament(H,Gh,'crown',rigid='head'))
 if Gemh:parts.append(ornament(H,Gemh,'crowngem','gem',rigid='head'))
-parts.append(brows(H,hd,120 if not fem else 90,.0062,col=np.array(hc)*1.0,r0=.0008,shape=c['skin'].get('browshape',(0,0))))
 top_=wy-.05;full=H.body()
 if fem:hf=lambda q:(q[:,1]<ay-.022)&(q[:,1]>hemy+.08)&(np.abs(q[:,0])<np.where(q[:,1]>wy,H.J[BI['uarmL'],0]*.80,.32*k_))&~(np.abs(q[:,0])>.27*k_)
 else:hf=lambda q:(q[:,1]<top_)&(q[:,1]>hemy+.10)&(np.abs(q[:,0])<.31*k_)&~(np.abs(q[:,0])>.29*k_)
-b=cut(H.body(),H,hf);lash=[H.helper(['helper-%s-eyelashes-%d'%(s,k)],'lash') for s in 'lr' for k in(1,2)];teeth=H.helper(['helper-upper-teeth','helper-lower-teeth'],'teeth')
+b=cut(H.body(),H,hf);lash=[H.helper(['helper-%s-eyelashes-%d'%(s,k)],'lash') for s in 'lr' for k in(2,)];teeth=H.helper(['helper-upper-teeth','helper-lower-teeth'],'teeth')
 parts=[b,*H.eyes(),*lash,teeth]+parts;bake_ao(parts,rays=24)
 if who=='ravana':
     x=cut(H.body('xhead'),H,lambda q:np.zeros(len(q),bool));hw=x.W[:,[BI['head'],BI['jaw'],BI['neck'],BI['eyeL'],BI['eyeR']]].sum(1);keep=(hw[x.F]>.75).all(1);x.sub(keep);x.ao=np.minimum(1,.35+.65*sst(H.J[BI['neck'],1]-.01,H.J[BI['neck'],1]+.10,x.V[:,1]));x.morphs={}
     for S_ in 'LR':
         y=H.body('xarm'+S_);aw=y.W[:,[BI[b_+S_] for b_ in('uarm','farm','ftw','hand')]+[BI[f'f{f}{k}{S_}'] for f in range(1,6) for k in(1,2,3)]].sum(1);y.sub((aw[y.F]>.45).all(1));y.morphs={};y.ao[:]=.9;parts.append(y)
-    armor.ao[:]=.9;parts+=[x,armor]
-if 'nopaint' not in sys.argv:paint(H,b,OUT+who,size=1536 if who in('ravana','mendicant','maricha') else 1024,scalp=hc*.8,**c['skin'])
+    armor.ao[:]=.9;parts+=[x,split_face(x,'xface'),armor]
+if 'nopaint' not in sys.argv:paint(H,b,OUT+who,size=1024,scalp=hc*.8,**c['skin'])
+parts.append(split_face(b))
 export(OUT+who+'.bin',parts,H.J)
