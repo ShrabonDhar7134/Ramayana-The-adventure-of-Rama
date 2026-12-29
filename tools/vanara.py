@@ -12,11 +12,11 @@ A((0,.845,.232),(0,.843,.24),.004,.004,'head',k=.01)
 V,F=sculpt(pr,np.array([-.42,-.04,-.36]),np.array([.42,1.10,.56]),.011,k=.05,rel=3);W=bweights(V,pr,N_,.03)
 rn=np.random.default_rng(1);n=normals(V,F);fur=np.array([.60,.40,.17]);pale=np.array([.80,.64,.38]);sk=np.array([.66,.40,.30])
 from chrlib import *
-q=.5+.5*np.sin(V[:,1]*160+np.sin(V[:,0]*90)*2+np.sin(V[:,2]*70));C=fur*(.84+.17*q)[:,None]
+q=np.full(len(V),.55);C=fur*(.84+.17*q)[:,None]
 def mix(C,c,m):return C*(1-m[:,None])+np.array(c)*m[:,None]
 S=lambda a,b,x:np.clip((x-a)/(b-a),0,1)**2*(3-2*np.clip((x-a)/(b-a),0,1))
 C=mix(C,pale,S(.02,.13,V[:,2])*(V[:,1]>.3)*(V[:,1]<.72)*(np.abs(V[:,0])<.14)*.8);face=S(.098,.125,V[:,2]-np.abs(V[:,0])*.35)*S(.79,.82,V[:,1])*S(.985,.965,V[:,1]);C=mix(C,sk*(.9+.15*q.mean()),face);C=mix(C,pale*1.05,S(.79,.84,V[:,1])*(1-face)*S(.075,.115,np.abs(V[:,0]))*S(-.02,.05,V[:,2])*.8)
-C=mix(C,sk*.8,((V[:,1]<.09)&(V[:,2]>.36)|(V[:,2]>.355)&(V[:,1]>.4)&(V[:,1]<.6)).astype(float)*.8);V=V+n*((rn.random(len(V))-.4)*.006*(1-face))[:,None]
+C=mix(C,sk*.8,((V[:,1]<.09)&(V[:,2]>.36)|(V[:,2]>.355)&(V[:,1]>.4)&(V[:,1]<.6)).astype(float)*.8);V=V+n*((rn.random(len(V))-.4)*.003*(1-face))[:,None]
 parts=[Part('fur','plain',V,F,W,col=np.clip(C,0,1))]
 def rig(nm,m,items,b,col=(1,1,1)):
     v,f,u=merge(items);w=np.zeros((len(v),2));w[:,b]=1;return Part(nm,m,v,f,w,u,col=np.array(col,float))

@@ -2,7 +2,7 @@
 
 A story-driven 3D browser game of Valmiki's Ramayana. Players walk through key episodes, face the same dilemmas as the characters, and compare their counsel with the cited epic. Short quizzes before and after measure what changed.
 
-The first chapter is **The Golden Deer** (Aranya Kanda, sargas 31 to 56). It is being built now, and the game does not start yet.
+The first chapter is **The Golden Deer** (Aranya Kanda, sargas 31 to 56). It is playable from start to end: fourteen scenes, four pauses for counsel, a before and after quiz, and a library of cards. You play Rama, Sita, Lakshmana and Jatayu.
 
 ## Folders
 
@@ -16,7 +16,11 @@ cd web
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000. Until the chapter is playable, http://localhost:8000/viewer.html?c=rama shows one character. Other names: sita, lakshmana, ravana, mendicant, maricha, surpa, akampana, deer, chital, mule, jatayu, vanara.
+Then open http://localhost:8000. `?scene=8` starts at a scene, and `viewer.html?c=rama` shows one character.
+
+## Check it
+
+`tools/check.sh` parses every module. `tools/runs.sh 6 90 7 8` plays scenes 7 and 8 by itself in headless Chrome and saves frames. `tools/hand.mjs 12` plays a scene with real keys and mouse. `tools/uitest.mjs 390 844 touch` walks the menus and quiz at phone size. The scripts expect Chrome and puppeteer-core; set the paths at the top of each file.
 
 ## Sources and credits
 
