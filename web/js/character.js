@@ -33,12 +33,12 @@ export function patch(m, { skin = 0, eye = null, cloth = 0, hair = 0, rim = 0.0 
     // ambient occlusion on indirect light, plus a soft share on direct so cavities stay grounded
     f = f.replace('#include <aomap_fragment>', `
       float aoB=vCol.a; reflectedLight.indirectDiffuse*=aoB; reflectedLight.indirectSpecular*=aoB*aoB;
-      reflectedLight.directDiffuse*=mix(1.,aoB,.35); reflectedLight.directSpecular*=aoB;
+      reflectedLight.directDiffuse*=mix(1.,aoB,.35); reflectedLight.directSpecular*=aoB;${hair ? 'reflectedLight.directSpecular=min(reflectedLight.directSpecular,vec3(.10));reflectedLight.indirectSpecular=min(reflectedLight.indirectSpecular,vec3(.08));' : 'reflectedLight.directSpecular=min(reflectedLight.directSpecular,vec3(6.));'}
       ${skin ? `{ // cheap subsurface: warm light bleeding past the terminator and through thin edges
         #if NUM_DIR_LIGHTS>0
         vec3 L=directionalLights[0].direction; float nl=dot(normal,L);
         float wrap=smoothstep(-.45,.35,nl)*(1.-smoothstep(.0,.55,nl));
-        reflectedLight.directDiffuse+=directionalLights[0].color*diffuseColor.rgb*vec3(.55,.12,.05)*wrap*.22*aoB;
+        reflectedLight.directDiffuse+=directionalLights[0].color*diffuseColor.rgb*vec3(.50,.20,.11)*wrap*.07*aoB;
         #endif
       }` : ''}
       { float fr=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.5);
