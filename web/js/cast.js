@@ -1,0 +1,16 @@
+import * as T from 'three';import * as C from './character.js'; import * as M from './mats.js'; import { tenHeads } from './ravana.js'; import { prepare } from './anim.js';
+const mk = (file, skin, eye, extra) => async () => new C.Character(await C.loadChr(`assets/${file}.bin`), { ...M.std(skin, eye), ...extra() });
+export const defs = {
+  sita: mk('sita', 'sita', { iris: '.54', redAmt: '.12', c1: '.17,.075,.03' }, () => ({ sari: M.silk(), sari2: M.silk({ axis: 'y', w: .035 }) })),
+  rama: mk('rama', 'rama', { iris: '.50', redAmt: '.75', red: '.62,.18,.10', c1: '.10,.04,.02' }, () => ({ skin: C.skinMat('rama', { mat: { color: new T.Color(.62, .78, 1.0) } }), lower: M.bark(), sash: M.bark({ base: [.30, .055, .015], deep: [.14, .022, .008] }), hide: M.hide() })),
+  lakshmana: mk('lakshmana', 'lakshmana', { iris: '.50', redAmt: '.4', c1: '.15,.065,.03' }, () => ({ lower: M.bark({ base: [.25, .14, .055], deep: [.13, .066, .026] }), sash: M.bark({ base: [.085, .075, .025], deep: [.04, .036, .012] }), hide: M.hide({ base: [.055, .038, .028], dark: [.015, .011, .009], spots: 0 }) })),
+  ravana: mk('ravana', 'ravana', { iris: '.46', redAmt: '1.1', red: '.62,.08,.04', c1: '.28,.07,.02', c2: '.10,.02,.01' }, () => ({ lower: M.silk({ base: [.36, .012, .012], deep: [.16, .004, .006], border: [.05, .012, .03], w: .10 }), upper: M.silk({ base: [.20, .008, .012], deep: [.09, .003, .005], border: [.35, .12, .02], w: .04 }), gem: M.gem(), armor: M.armor() })),
+  mendicant: mk('mendicant', 'mendicant', { iris: '.46', redAmt: '.9', red: '.6,.1,.05', c1: '.22,.07,.02' }, () => ({ lower: M.saffron(), upper: M.saffron() })),
+  maricha: mk('maricha', 'maricha', { iris: '.44', redAmt: '.9', c1: '.32,.20,.05', c2: '.12,.06,.02' }, () => ({ lower: M.bark({ base: [.13, .075, .035], deep: [.06, .033, .016] }), upper: M.hide({ base: [.035, .028, .024], dark: [.01, .008, .007], spots: 0 }) })),
+  surpa: mk('surpa', 'surpa', { iris: '.42', redAmt: '.9', c1: '.42,.26,.04', c2: '.14,.06,.01' }, () => ({ lower: M.silk({ base: [.07, .018, .08], deep: [.03, .008, .035], border: [.30, .03, .02] }), upper: M.silk({ base: [.22, .02, .03], deep: [.10, .008, .012], border: [.05, .01, .05], w: .035 }), gem: M.gem(0x1c8a5a) })),
+  akampana: mk('akampana', 'akampana', { iris: '.44', redAmt: '.8', c1: '.30,.16,.04' }, () => ({ lower: M.silk({ base: [.05, .06, .09], deep: [.02, .025, .04], border: [.25, .04, .02] }), upper: M.silk({ base: [.14, .05, .02], deep: [.06, .02, .01], border: [.05, .06, .09], w: .035 }), gem: M.gem(0x2a50c0) })),
+};
+const rv = defs.ravana; defs.ravana = async () => { const c = prepare(await rv()); tenHeads(c); c.setTrueForm(0); c.updateTrueForm(0); return c; };
+import * as BT from './beasts.js';
+defs.deer=()=>BT.deer(true);defs.chital=()=>BT.deer(false);defs.mule=BT.mule;defs.vanara=async()=>{const c=new C.Character(await C.loadChr('assets/vanara.bin'),{plain:C.patch(new T.MeshStandardMaterial({roughness:.95}),{cloth:1}),gold:M.gold(),eyeb:C.patch(new T.MeshPhysicalMaterial({roughness:.1,clearcoat:1}))});let t=Math.random()*9;c.look=0;c.update=dt=>{t+=dt;c.bones.head.rotation.set(-.1+Math.sin(t*.7)*.05-(c.up||0),c.look+Math.sin(t*.43)*.25,Math.sin(t*.3)*.05)};return c;};defs.jatayu=BT.jatayu;
+export async function spawn(n) { const c = await defs[n](); return c.anim || c.update ? c : prepare(c); }
