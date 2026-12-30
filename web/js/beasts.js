@@ -4,8 +4,11 @@ import * as C from './character.js'; import * as M from './mats.js';
 const E = new T.Euler(), Q = new T.Quaternion(), S = Math.sin, L = T.MathUtils.lerp, cl = T.MathUtils.clamp;
 const eyeB = { iris: '1.05', redAmt: '.1', c1: '.05,.025,.012', c2: '.02,.012,.008' };
 export async function deer(golden = true) {
-  const c = new C.Character(await C.loadChr('assets/deer.bin'), { coat: M.deerCoat(golden), hoof: M.lapis(golden), antler: M.antler(golden), eye: C.eyeMat(eyeB) });
-  if (!golden) { c.meshes.antlers.visible = golden; } return quad(c, 1);
+  const c = new C.Character(await C.loadChr('assets/deer.bin'), { coat: M.deerCoat(golden), hoof: M.lapis(golden), antler: M.antler(golden), earL: M.deerEar(golden), earR: M.deerEar(golden), eye: C.eyeMat(eyeB) });
+  if (!golden) c.meshes.antlers.visible = false;
+  // hair: thin see-through copies of the skin, each a little further out
+  if (golden && !C.lowDetail.value) { const b = c.meshes.body, n = 7; for (let i = 1; i <= n; i++) { const s = new T.SkinnedMesh(b.geometry, M.deerCoat(true, i / n, .0085)); s.frustumCulled = false; s.receiveShadow = true; s.name = 'hair' + i; c.root.add(s); s.bind(c.skeleton, c.root.matrixWorld); } }
+  return quad(c, 1);
 }
 export async function mule() { return quad(new C.Character(await C.loadChr('assets/mule.bin'), { coat: M.muleCoat(), hoof: M.horn(), hair: M.hair(), gold: M.gold(), armor: M.armor(), plain: M.std('rama', {}).plain, eye: C.eyeMat({ iris: '.75', red: '1.,.12,.02', redAmt: '1.4', c1: '1.6,.35,.03', c2: '.9,.05,.01' }) }), 1.32); }
 function quad(c, q) {
@@ -25,7 +28,7 @@ function quad(c, q) {
   }; c.update(0); return c;
 }
 export async function jatayu() {
-  const f = C.tex('assets/feather.png'); const c = new C.Character(await C.loadChr('assets/jatayu.bin'), { feathered: M.downy(), feather: M.feather(f), beak: M.beak(), scale: M.scaly(), horn: M.horn(), eye: C.eyeMat({ iris: '.95', c1: '.95,.42,.03', c2: '.45,.12,.01', redAmt: '.3' }) });
+  const f = C.tex('assets/feather.png'); const c = new C.Character(await C.loadChr('assets/jatayu.bin'), { feathered: M.downy(), feather: M.feather(f), gold: M.gold(), armor: M.armor(), gem: M.gem(), rudra: M.rudra(), beak: M.beak(), brow: M.std('rama', {}).plain, scale: M.scaly(), horn: M.horn(), eye: C.eyeMat({ iris: '.95', c1: '.95,.42,.03', c2: '.45,.12,.01', redAmt: '.3' }) });
   const B = c.bones, R = (b, x, y = 0, z = 0) => { E.set(x, y, z, 'YXZ'); B[b].quaternion.setFromEuler(E); };
   // state: flap 0..1 power, fold 0..1 (dive or perched), strike 0..1 talons forward, hurt 0..1
   Object.assign(c, { t: 0, ph: 0, flap: .5, fold: 0, strike: 0, hurt: 0, cry: 0, headYaw: 0, perch: 0, _f: .5, _d: 0, _s: 0, _p: 0 });

@@ -8,6 +8,7 @@ export function tex(url, srgb = true, rep = false) {
   const t = tl.load(url); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; cache.set(url, t); return t;
 }
+export const lowDetail = { value: false };
 export const wind = { value: 0 }, windAmp = { value: 1 };
 // Shared shader edits: vertex-colour alpha is baked ambient occlusion, `sway` moves loose cloth and hair.
 export function patch(m, { skin = 0, eye = null, cloth = 0, hair = 0, rim = 0.0 } = {}) {

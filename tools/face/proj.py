@@ -22,4 +22,4 @@ def project(who,H,p,ex,ey0,size=1280,hair_lum=None,picture='3944707a',delight=.6
     return out,conf,P0,cov,dict(xy=xy,nz=nz,W=W)
 if __name__=='__main__':
     for who in sys.argv[1:]:
-        b2,p,ex,ey=pickle.load(open(F_+who+'.fit','rb'));H=Human(**b2);o,c,P,cov,_=project(who,H,p,ex,ey,picture=dict(ravana='1c7f7dee').get(who,'3944707a'));Image.fromarray((np.dstack([o,c])*255).clip(0,255).astype('u1')).save(F_+who+'_face.png')
+        b2,p,ex,ey=pickle.load(open(F_+who+'.fit','rb'));H=Human(**b2);o,c,P,cov,_=project(who,H,p,ex,ey,picture='1c7f7dee' if who=='ravana' or who[:2]=='rk' else '3944707a');Image.fromarray((np.dstack([o,c])*255).clip(0,255).astype('u1')).save(F_+who+'_face.png')

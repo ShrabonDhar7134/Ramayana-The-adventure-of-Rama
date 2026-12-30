@@ -5,8 +5,10 @@ BASE=dict(rama=dict(gender='male',age=25,muscle=.80,weight=.46,height=.66,prop=1
  sita=dict(gender='female',age=22,muscle=.45,weight=.46,height=.5,prop=1,race=(.05,.25,.70),cup=.55,firm=.8,detail={}),
  ravana=dict(gender='male',age=38,muscle=.96,weight=.58,height=.86,prop=.9,race=(.12,.13,.75),detail={'torso/torso-vshape-incr':.5,'torso/torso-muscle-pectoral-incr':.5,'neck/neck-scale-horiz-incr':.5,'stomach/stomach-tone-incr':.8}))
 PIC=dict(ravana='1c7f7dee')
+for i in range(9):BASE[f'rk{i}']=dict(BASE['ravana'],age=(38,38,38,40,42,38,38,38,38)[i]);PIC[f'rk{i}']='1c7f7dee'
 EAR=dict(ravana=((1261,358),(1266,412)),rama=((947,375),(958.5,438)),laksh=((1472,487),(1485,541)),sita=((443,524),(467,560)))
 EXP=dict(rama=('smile',),laksh=('bd',),sita=('open','smile','bu','pr'),ravana=('open','bd','el'))
+for i in range(9):EXP[f'rk{i}']=('open','bd','el')
 for who in sys.argv[1:]:
     b=BASE[who];H=Human(**b);L=np.load(F_+who+'.npy');det,p,ex=fit(H,L,b['gender']=='male',EXP[who],ears=EAR.get(who),mouth=3.5 if who=='sita' else 1.);
     b2=dict(b,detail={**b['detail'],**{k:float(v) for k,v in det.items()}});H2=Human(**b2);pickle.dump((b2,p,ex,(H.J[BI['eyeL']]+H.J[BI['eyeR']])/2),open(F_+who+'.fit','wb'))
