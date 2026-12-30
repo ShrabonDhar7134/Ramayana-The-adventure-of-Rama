@@ -1,0 +1,7 @@
+// the character page with real keys: title button, 1-6, walk, turn, shoot. node cast.mjs [WxH] [touch]
+import {open,run} from './play.mjs';const [,,sz='1225x838',touch]=process.argv,[w,h]=sz.split('x').map(Number),{p,close}=await open('dpr=1',w,h,!!touch);const o='/tmp/cast'+(touch?'t':'');let n=0;const shot=()=>p.screenshot({path:`${o}-${n++}.png`});
+await run(p,1);await p.evaluate(()=>[...document.querySelectorAll('.home button')].find(b=>/Meet/.test(b.textContent)).click());await run(p,2);
+for(let i=1;i<=6;i++){await p.keyboard.press(String(i));for(let t=0;t<20;t++){await run(p,.2);if(await p.evaluate(i=>i===1?!G.hero:!!G.hero&&G.hero.id===['','rama','lak','hanuman','ravana','jatayu'][i-1],i))break;await new Promise(r=>setTimeout(r,100))}
+ const x0=await p.evaluate(()=>G.si.x);await p.keyboard.down('d');await run(p,1);await p.keyboard.up('d');await p.keyboard.down('a');await run(p,.35);const mid=await p.evaluate(()=>(G.hero||G.si).Y.body.x);await p.keyboard.up('a');await run(p,.6);await p.keyboard.down('d');await run(p,.5);await p.keyboard.up('d');await run(p,.6);await p.keyboard.down('e');await run(p,1.6);await shot();await p.keyboard.up('e');await run(p,1.2);
+ console.log(i,await p.evaluate(()=>({id:G.hero?G.hero.id:'sita',x:G.si.x|0,shots:(G.shots||[]).map(s=>({...Object.fromEntries(Object.entries(s).filter(([k,v])=>typeof v!=='object'&&typeof v!=='function').map(([k,v])=>[k,typeof v==='number'?+v.toFixed(1):v]))})),calls:G.gl&&G.gl.calls})),'x0',x0|0,'yaw mid-turn',mid.toFixed(2));await shot()}
+await close();
