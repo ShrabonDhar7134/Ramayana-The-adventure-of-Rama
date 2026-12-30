@@ -34,3 +34,7 @@
 .home .q{border:1px solid rgba(255,214,130,.55)}
 .cast{position:absolute;left:55%;top:16px;transform:translateX(-50%);display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:min(640px,66vw)}.cast button{height:38px;padding:0 11px;border:1px solid rgba(232,171,74,.4);background:rgba(16,9,5,.66);border-radius:19px;color:#f4e2b6;font-size:15px}.cast button.on{background:var(--gold);color:#21130a}.cast .bk{opacity:.8}
 @media(max-width:900px){.cast{left:50%;top:auto;bottom:104px;max-width:94vw}}@media(max-height:500px){.cast{bottom:26px;max-width:570px;gap:4px;flex-wrap:nowrap}.cast button{padding:0 9px;font-size:13.5px}}
+#menuB,#skip{display:none!important}.list button[disabled]{cursor:default}
+.touch.talking.still .pad{opacity:0;pointer-events:none}.touch.talking:not(.still) .talk{bottom:108px}
+@media(max-width:520px){.task{top:56px;max-width:82vw}}
+@media(max-width:640px) and (min-height:600px){.brief .pic{min-height:210px;background-position:50% 12%}}
