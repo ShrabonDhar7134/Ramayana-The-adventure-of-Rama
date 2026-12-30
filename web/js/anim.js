@@ -1,6 +1,6 @@
 import { bytes } from './data.js';
 // Clip playback, layering, procedural gaze/breath/blink and two-bone IK on the shared skeleton.
-import * as T from 'three';
+import * as T from 'three'; import { Loco, analyse } from './loco.js';
 let DB = null;
 export async function loadAnims(url = 'assets/anims.bin') {
   if (DB) return DB; const ab = await bytes(url), dv = new DataView(ab), hl = dv.getUint32(4, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 8, hl))), b0 = 8 + hl;
@@ -9,33 +9,36 @@ export async function loadAnims(url = 'assets/anims.bin') {
 }
 const qa = new T.Quaternion(), qb = new T.Quaternion(), va = new T.Vector3(), vb = new T.Vector3(), vc = new T.Vector3(), vd = new T.Vector3(), ve = new T.Vector3(), qc = new T.Quaternion(), qd = new T.Quaternion();
 const UPPER = new Set(['spine2', 'chest', 'neck', 'head', 'clavL', 'clavR', 'uarmL', 'uarmR', 'farmL', 'farmR', 'handL', 'handR']);
-const E = new T.Euler();
+const E = new T.Euler(), qe = new T.Quaternion(), LOCO = [0, 0, 0], TMP = { loop: true };
 export class Animator {
   constructor(ch) {
     this.c = ch; this.k = 0; this.layers = []; this.upper = null; this.t = Math.random() * 9; this.leg = (ch.abs.thighL.y - ch.abs.footL.y) / DB.legs; this.hip0 = ch.abs.hips.y;
     this.gaze = null; this.gazeW = 0; this.curl = .32; this.curlR = null; this.curlL = null; this.nextBlink = 2; this.blinkT = 9; this.ik = {}; this.lean = 0; this.breath = 1; this.expr = {}; this.exprNow = {}; this.talk = 0; this.post = null; this.sp = null; this.nod = 0; this.sac = [0, 0]; this.nextSac = 1; this.seed = Math.random() * 90; this.mouth = { open: 0, pucker: 0, stretch: 0, press: 0 };
-    this.legSpread = .0;
+    if (!DB.done) { analyse(DB, ch.abs); DB.done = 1; } this.loco = new Loco(this, DB);
   }
   play(name, { fade = .3, speed = 1, loop = true, at = 0, onEnd = null, hold = true } = {}) {
     const top = this.layers.at(-1); if (top && top.name === name && loop) { top.speed = speed; return top; }
     const c = DB.clips[name]; if (!c) throw new Error('clip ' + name);
     const L = { name, c, t: at, speed, loop, w: this.layers.length ? 0 : 1, fade, onEnd, hold }; this.layers.push(L); return L;
   }
+  // standing, walking and running, all in one layer
+  gait({ fade = .35 } = {}) { const top = this.layers.at(-1); if (top && top.loco) return top; const L = { name: '_loco', loco: true, c: DB.clips[this.loco.set.idle], t: 0, speed: 0, loop: true, w: this.layers.length ? 0 : 1, fade }; this.layers.push(L); return L; }
   playUpper(name, { fade = .3, speed = 1, loop = false, at = 0, to = null, onEnd = null } = {}) { this.upper = { name, c: DB.clips[name], t: at, speed, loop, w: 0, fade, to, onEnd, out: false }; return this.upper; }
   stopUpper(fade = .3) { if (this.upper) { this.upper.out = true; this.upper.fade = fade; } }
   _sample(L, b, bi, out) {
+    if (L.loco) { const H = L.H ||= [0, 0, 0]; let first = true; for (const [c, t, w] of this.loco.parts) { TMP.c = c; TMP.t = t; const [i, j, u] = this._sample(TMP, b, bi, first ? out : qe); if (!first) out.slerp(qe, w); if (!bi) for (let k = 0; k < 3; k++) { const h = (c.H[i * 3 + k] * (1 - u) + c.H[j * 3 + k] * u) / 4000 + (k === 1 ? c.dy : 0); H[k] = first ? h : H[k] + (h - H[k]) * w; } first = false; } return LOCO; }
     const n = L.c.n, f = L.t * L.c.fps; let i = Math.floor(f), j = i + 1; const u = f - i; if (L.loop) { i = ((i % n) + n) % n; j = (i + 1) % n; } else { i = Math.min(i, n - 1); j = Math.min(j, n - 1); }
     const N = DB.bones.length, q = L.c.Q, a = (i * N + bi) * 4, d = (j * N + bi) * 4; out.set(q[a], q[a + 1], q[a + 2], q[a + 3]).normalize(); qb.set(q[d], q[d + 1], q[d + 2], q[d + 3]).normalize(); out.slerp(qb, u); return [i, j, u];
   }
   update(dt) {
-    this.t += dt; const B = this.c.bones, bones = DB.bones;
+    this.t += dt; const B = this.c.bones, bones = DB.bones; this.loco.advance(dt);
     for (const L of this.layers) { const p = L.t; L.t += dt * L.speed; if (L.w < 1) L.w = Math.min(1, L.w + dt / Math.max(L.fade, .001)); if (!L.loop && L.t >= L.c.dur && p < L.c.dur && L.onEnd) { const f = L.onEnd; L.onEnd = null; f(); } }
     let top = this.layers.length - 1; while (top > 0 && this.layers[top].w < 1) top--; if (top > 0) this.layers.splice(0, top);
     let hx = 0, hy = 0, hz = 0;
     bones.forEach((b, bi) => {
       this.layers.forEach((L, li) => { const [i, j, u] = this._sample(L, b, bi, qa); const w = L.w * L.w * (3 - 2 * L.w);
         if (!li) qc.copy(qa); else qc.slerp(qa, w);
-        if (!bi) { const H = L.c.H, g = k => (H[i * 3 + k] * (1 - u) + (L.loop && j < i ? H[i * 3 + k] : H[j * 3 + k]) * u) / 4000; const x = g(0), y = g(1), z = g(2); if (!li) { hx = x; hy = y; hz = z; } else { hx += (x - hx) * w; hy += (y - hy) * w; hz += (z - hz) * w; } } });
+        if (!bi) { const H = L.c.H, g = k => L.loco ? L.H[k] : (H[i * 3 + k] * (1 - u) + (L.loop && j < i ? H[i * 3 + k] : H[j * 3 + k]) * u) / 4000 + (k === 1 ? L.c.dy : 0); const x = g(0), y = g(1), z = g(2); if (!li) { hx = x; hy = y; hz = z; } else { hx += (x - hx) * w; hy += (y - hy) * w; hz += (z - hz) * w; } } });
       const U = this.upper; if (U && UPPER.has(b)) { this._sample(U, b, bi, qa); const w = U.w * U.w * (3 - 2 * U.w) * (b === 'spine2' ? .5 : 1); qc.slerp(qa, w); }
       B[b].quaternion.copy(qc);
     });
@@ -53,7 +56,7 @@ export class Animator {
     if (this.post) this.post(B, dt);
     // the head is never quite still: slow drift, and small beats on stressed syllables
     { const t = this.t, d = this.seed; this.nod += ((this.sp ? this.sp.beat : 0) - this.nod) * Math.min(1, dt * 9); this.hx = Math.sin(t * .61 + d) * .010 + Math.sin(t * 1.37 + d * 2) * .006 + this.nod * .055; this.hy = Math.sin(t * .43 + d * 3) * .018 + (this.talk ? Math.sin(t * 1.15 + d) * .035 * this.talk : 0); this.hz = Math.sin(t * .35 + d * 5) * .014 + (this.talk ? Math.sin(t * .8 + d * 2) * .025 * this.talk : 0); }
-    this._gaze(dt); this.c.root.updateMatrixWorld(true);
+    this.loco.plant(dt); this._gaze(dt); this.c.root.updateMatrixWorld(true);
     for (const k in this.ik) if (this.ik[k]) this._ik(k, this.ik[k]);
     this._face(dt);
   }

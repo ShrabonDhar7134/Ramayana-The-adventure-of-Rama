@@ -33,7 +33,7 @@ export const LIGHT = {
 };
 const QUAD = new T.PlaneGeometry(2, 2), VS = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const sm = (fs, un, d) => new T.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: un, depthTest: false, depthWrite: false, defines: d || {} });
-export const QUALITY = { low: { px: .75, shadow: 1024, sr: 26, msaa: 0, ao: 0, grass: .3, lod: .6, dof: 0 }, medium: { px: 1, shadow: 2048, sr: 32, msaa: 4, ao: 1, grass: .6, lod: .8, dof: 1 }, high: { px: 1.5, shadow: 4096, sr: 42, msaa: 4, ao: 1, grass: 1, lod: 1, dof: 1 } };
+export const QUALITY = { low: { px: .75, shadow: 1024, sr: 24, msaa: 0, ao: 0, grass: .25, lod: .55, dof: 0, alt: 1 }, medium: { px: .9, shadow: 2048, sr: 28, msaa: 2, ao: 1, grass: .5, lod: .72, dof: 1, alt: 1 }, high: { px: 1.5, shadow: 4096, sr: 42, msaa: 4, ao: 1, grass: 1, lod: 1, dof: 1 } };
 export class Engine {
   constructor(canvas, q = 'high') {
     const r = this.r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false }); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.info.autoReset = false;
@@ -111,7 +111,7 @@ export class Engine {
     const r = this.r, c = this.cam, L = this.L, S = this.sun, d = FX.uSunDir.value; r.info.reset();
     // shadow camera follows the focus and snaps to texels so edges do not crawl
     const R = S.shadow.camera.right, tx = 2 * R / this.q.shadow, dir = new T.Vector3(d.x, d.y, d.z).normalize(), rt = new T.Vector3(0, 1, 0).cross(dir).normalize(), up = dir.clone().cross(rt), p = this.centre.clone(); const a = Math.round(p.dot(rt) / tx) * tx, b = Math.round(p.dot(up) / tx) * tx, e = p.dot(dir); p.set(0, 0, 0).addScaledVector(rt, a).addScaledVector(up, b).addScaledVector(dir, e); S.target.position.copy(p); S.position.copy(p).addScaledVector(dir, 110);
-    c.updateMatrixWorld(); r.setRenderTarget(this.rt); r.toneMapping = T.NoToneMapping; r.render(this.scene, c);
+    r.shadowMap.autoUpdate = false; if (!this.q.alt || (this._sf = !this._sf)) r.shadowMap.needsUpdate = true; c.updateMatrixWorld(); r.setRenderTarget(this.rt); r.toneMapping = T.NoToneMapping; r.render(this.scene, c);
     const dT = this.rt.depthTexture, nf = [c.near, c.far];
     if (this.q.ao) { const u = this.mAO.uniforms; u.dT.value = dT; u.iP.value.copy(c.projectionMatrixInverse); u.P.value.copy(c.projectionMatrix); u.res.value.set(this.ao1.width, this.ao1.height); this._pass(this.mAO, this.ao1); const w = this.mAB.uniforms; w.a.value = this.ao1.texture; w.dT.value = dT; w.e.value.set(1 / this.ao1.width, 1 / this.ao1.height); w.nf.value.set(...nf); this._pass(this.mAB, this.ao2); }
     let src = this.rt; this.bl.forEach((t, i) => { const u = this.mDn.uniforms; u.a.value = src.texture; u.e.value.set(1 / src.width, 1 / src.height); u.first.value = i ? 0 : 1; this._pass(this.mDn, t); src = t; });

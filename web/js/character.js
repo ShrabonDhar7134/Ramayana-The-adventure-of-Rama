@@ -12,13 +12,13 @@ export const wind = { value: 0 }, windAmp = { value: 1 };
 // Shared shader edits: vertex-colour alpha is baked ambient occlusion, `sway` moves loose cloth and hair.
 export function patch(m, { skin = 0, eye = null, cloth = 0, hair = 0, rim = 0.0 } = {}) {
   m.onBeforeCompile = (s) => {
-    s.uniforms.uTime = wind; s.uniforms.uAmp = windAmp;
+    s.uniforms.uTime = wind; s.uniforms.uAmp = windAmp; const lg = m.userData.lag ||= { lag: { value: new THREE.Vector3() }, spin: { value: 0 } }; s.uniforms.uLag = lg.lag; s.uniforms.uSpin = lg.spin;
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute float sway; attribute vec4 vcol; varying vec4 vCol; varying vec3 vOP; uniform float uTime,uAmp;`)
+      attribute float sway; attribute vec4 vcol; varying vec4 vCol; varying vec3 vOP; uniform float uTime,uAmp,uSpin; uniform vec3 uLag;`)
       .replace('#include <skinning_vertex>', `#include <skinning_vertex>
       vCol=vcol; vOP=position;
       if(sway>0.0){ vec3 w=(modelMatrix*vec4(transformed,1.)).xyz; float a=sway*sway*uAmp;
-        transformed+=a*vec3(sin(uTime*2.1+w.y*5.+w.x*2.)*.035,sin(uTime*3.1+w.x*7.)*.012,sin(uTime*1.7+w.y*6.+w.z*3.)*.045+.02);}`);
+        transformed+=a*vec3(sin(uTime*2.1+w.y*5.+w.x*2.)*.035,sin(uTime*3.1+w.x*7.)*.012,sin(uTime*1.7+w.y*6.+w.z*3.)*.045+.02); a=sway*sway; transformed+=a*(uLag+uSpin*vec3(-transformed.z,0.,transformed.x));}`);
     let f = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec4 vCol; varying vec3 vOP; uniform float uTime; float hSp=1.;
       float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
@@ -120,6 +120,13 @@ export class Character {
       this.root.add(s); s.bind(this.skeleton, this.root.matrixWorld); this.meshes[u.name] = s; if (u.morphs.length) { s.updateMorphTargets(); this.morphMeshes.push(s); }
     }
     this.face = {}; this.lid = .16; this.setFace('blink', 0);
+  }
+  // cloth and hair lag behind the body, swing past it on a stop, and settle
+  inertia(dt) {
+    if (dt <= 0) return; const p = this.root.position, y = this.root.rotation.y, I = this._in ||= { p: p.clone(), y, v: new THREE.Vector3(), l: new THREE.Vector3(), d: new THREE.Vector3(), s: 0, sd: 0, m: [...new Set(Object.values(this.meshes).map(m => m.material))].filter(m => m.userData.lag !== 0) };
+    let dy = y - I.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const v = I.v.subVectors(p, I.p).divideScalar(dt); I.p.copy(p); I.y = y; if (v.length() > 12 || Math.abs(dy) > .8) { v.set(0, 0, 0); dy = 0; } const yr = dy / dt; v.multiplyScalar(-.032); const c = Math.cos(y), s = Math.sin(y), x = v.x * c - v.z * s, z = v.x * s + v.z * c; v.set(x, Math.min(.03, Math.hypot(x, z) * .18) + v.y * .5, z);
+    for (let n = Math.ceil(dt / .012), i = 0, h = dt / n; i < n; i++) { I.d.x += ((v.x - I.l.x) * 75 - I.d.x * 6.5) * h; I.d.y += ((v.y - I.l.y) * 75 - I.d.y * 9) * h; I.d.z += ((v.z - I.l.z) * 75 - I.d.z * 6.5) * h; I.l.addScaledVector(I.d, h); const T = Math.max(-.45, Math.min(.45, yr * .075)); I.sd += ((T - I.s) * 75 - I.sd * 6.5) * h; I.s += I.sd * h; }
+    for (const m of I.m) if (m.userData.lag) { m.userData.lag.lag.value.copy(I.l); m.userData.lag.spin.value = I.s; }
   }
   setFace(n, v) { this.face[n] = v; if (n === 'blink') v = Math.min(1, this.lid + v * (1 - this.lid)); for (const m of this.morphMeshes) { const i = m.morphTargetDictionary[n]; if (i !== undefined) m.morphTargetInfluences[i] = v; } }
 }
