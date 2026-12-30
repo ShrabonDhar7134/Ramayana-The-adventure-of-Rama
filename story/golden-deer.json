@@ -588,6 +588,16 @@
   "about": "You are Jatayu. Aranya 50–52",
   "lines": [
    {
+    "who": "Lava",
+    "text": "An old bird was dozing on a tree.",
+    "source": "50"
+   },
+   {
+    "who": "Sita",
+    "text": "Jatayu! He is taking me away!",
+    "source": "49. Shortened"
+   },
+   {
     "who": "Jatayu",
     "text": "I am Jatayu, a king among birds, and I keep the old law. A king protects other men’s wives. He does not steal them.",
     "source": "50"
@@ -614,6 +624,11 @@
    },
    {
     "who": "Lava",
+    "text": "He brought down the mules that pulled it, and the driver too.",
+    "source": "51"
+   },
+   {
+    "who": "Lava",
     "text": "The chariot came apart in the air. Ravana caught Sita, leapt down to the ground, and rose again.",
     "source": "51"
    },
@@ -635,12 +650,7 @@
    {
     "who": "Lava",
     "text": "Jatayu is not dead yet. Remember that.",
-    "source": "Filled in"
-   },
-   {
-    "who": "Lava",
-    "text": "Filled in. Rama finds him alive in 67–68",
-    "source": "Filled in"
+    "source": "Filled in. Rama finds him alive in 67–68"
    }
   ]
  },

@@ -1,5 +1,5 @@
 // Scenes 7, 8 and 9 of the Golden Deer. Every line carries its sarga or "Filled in".
-import { COUNSEL } from './text.js';
+import { COUNSEL } from './text.js'; import { scene12 } from './sky.js';
 const FI = 'Filled in';
 export function scenes(X) {
   const { G, H, A, UI, In, FEET, Deer, until, wait, tick, say, pause, setWorld, aim, hot, leap, pointer, petal, twinkle, puff, getHero, go, light, others, clamp, lerp, sst } = X;
@@ -68,5 +68,5 @@ export function scenes(X) {
     const off = tick(() => { if (si.to == null) si.face = 1; const b = G.auto ? (la.x > 1900 && la.x < 1910 && !looks) || (was && G.t - was < 1.5) : In.back; if (b && !was) { was = G.t; looks++; G.lock = true; la.face = -1; shot(Math.max(960, Math.min(la.x - 500, 1300)), 600, 1.12, 1.5); lab(); } else if (!b && was) { was = 0; G.lock = false; la.face = 1; free(1.12); } if (!was) pointer(3400, 560, 'Toward Rama'); else H.mark(false); if (G.auto && !was) In.goto = 3500; G.gold = 0; }); let told = 0;
     await until(() => { if (la.x > 2400 && !looks && !told) { told = 1; kusha('He looked back. The song is clear about that.', '45'); } return la.x > 3330 && !was; }); off(); G.backOn = 0; G.lock = false; stop(); H.mark(false); G.walkTo = 3560; one(la, 1.7); la.want({ head: 7 }); const N = ['', '', '', 'three times', 'four times', 'five times', 'six times', 'seven times', 'eight times', 'nine times']; await lava(looks > 2 ? `He looked back ${N[looks] || 'again and again'}. Then the trees closed.` : 'Then the trees closed behind him.', FI); await dark(1.4); await sides('c9'); go(10);
   }
-  return { 7: s7, 8: s8, 9: s9 };
+  return { 7: s7, 8: s8, 9: s9, 12: () => scene12(X) };
 }

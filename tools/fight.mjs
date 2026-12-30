@@ -1,0 +1,12 @@
+// plays Jatayu's battle with real keys or touches: node fight.mjs outprefix [WxH] [touch]
+import {open,run} from './play.mjs';const a=process.argv.slice(2),o=a[0],sz=a.find(x=>/^\d+x\d+$/.test(x))||'1225x838',touch=a.includes('touch'),[w,h]=sz.split('x').map(Number),{p,close}=await open('go=12&dpr=.6',w,h,touch);
+const held=new Set(),MAP={a:'left',d:'right',w:'up',s:'down',e:'act'},key=async(k,on)=>{if(on===held.has(k))return;on?held.add(k):held.delete(k);if(touch)await p.evaluate((k,on)=>{const b=document.querySelector(`.pad [data-k=${k}]`);b.setPointerCapture=()=>{};const r=b.getBoundingClientRect();if(on&&(!r.width||r.right>innerWidth||r.bottom>innerHeight))console.log('button not on screen',k,r.x,r.y,r.width);b.dispatchEvent(new PointerEvent(on?'pointerdown':'pointerup',{pointerId:1,bubbles:true}))},MAP[k],on);else await p.keyboard[on?'down':'up'](k)};
+let n=0,last='',lastT=-9;const shot=async t=>{console.log(n,t);await p.screenshot({path:`${o}-${String(n++).padStart(2,'0')}.png`})},T0=Date.now();let hurt=0,ph=0;
+while(Date.now()-T0<108000){const s=await p.evaluate(()=>({n:G.nav.sceneN,t:G.t,x:G.si.x,y:G.si.y,hurt:G.si.hurt>0,T:G.autoT,ctl:G.ctl,brief:!!document.querySelector('.brief .go'),act:document.querySelector('.act.v')?.innerText.replace(/\s+/g,' ')||'',task:document.querySelector('.task.v h3')?.innerText||'',talk:document.querySelector('.talk.v p')?.innerText||''}));if(s.n!==12)break;if(s.hurt&&!ph)hurt++;ph=s.hurt;
+if(s.brief){for(const k of [...held])await key(k,false);await run(p,.3);await shot('BRIEF');await p.keyboard.press('Enter');await run(p,.2);continue}
+const tag=s.task+'|'+s.talk;if(tag!==last&&tag!=='|'){last=tag;await run(p,.3);await shot(tag)}else if(s.t-lastT>5){lastT=s.t;await shot('.')}
+if(!s.ctl){for(const k of [...held])await key(k,false);await run(p,.4);if(s.talk)await p.evaluate(()=>{G.adv=true});continue}
+if(/Hold/.test(s.act)){for(const k of 'wasd')await key(k,false);await key('e',true);await run(p,.3);continue}
+if(s.act){for(const k of 'wasd')await key(k,false);await key('e',false);await run(p,.04);await key('e',true);await run(p,.1);await key('e',false);await run(p,.1);continue}
+await key('e',false);if(s.T){const dx=s.T[0]-s.x,dy=s.T[1]-s.y;await key('d',dx>60);await key('a',dx<-60);await key('s',dy>50);await key('w',dy<-50)}await run(p,.12)}
+for(const k of [...held])await key(k,false);await run(p,.6);await shot('END hits taken '+hurt+' scene '+await p.evaluate(()=>G.nav.sceneN+' over '+G.over));await close();
