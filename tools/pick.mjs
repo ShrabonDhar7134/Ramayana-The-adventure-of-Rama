@@ -1,0 +1,4 @@
+// close strips of one pick: node pick.mjs karnikara|mango
+import {open,run} from './play.mjs';import fs from 'fs';const k=process.argv[2]||'karnikara',d=`/tmp/pk_${k}`;fs.rmSync(d,{recursive:true,force:true});fs.mkdirSync(d);const {p,close}=await open('go&dpr=1&auto',420,440);await run(p,8);await p.evaluate(k=>{document.querySelector('.brief .go').click();document.getElementById('hud').style.opacity=0;G.camK=30;G.zoom=1.45;G.camY=640;G.si.x=k==='mango'?2700:660},k);await run(p,.2);let n=0,on=0;
+for(let i=0;i<260&&n<24;i++){await p.evaluate(()=>{G.camX=G.si.x+90;G.cam.x=G.camX;G.render(1/30,false)});if(!on&&await p.evaluate(()=>G.si.now.reach>.05))on=1;if(on&&(++on%4===0))await p.screenshot({path:`${d}/${String(n++).padStart(2,'0')}.png`})}
+console.log(JSON.stringify(await p.evaluate(()=>({load:G.si.load.length,x:G.si.x}))));await close();
