@@ -12,5 +12,12 @@ export const defs = {
 };
 const rv = defs.ravana; defs.ravana = async () => { const c = prepare(await rv()); tenHeads(c); c.setTrueForm(0); c.updateTrueForm(0); return c; };
 import * as BT from './beasts.js';
-defs.deer=()=>BT.deer(true);defs.chital=()=>BT.deer(false);defs.mule=BT.mule;defs.vanara=async()=>{const c=new C.Character(await C.loadChr('assets/vanara.bin'),{plain:M.furry(),gold:M.gold(),eyeb:C.patch(new T.MeshPhysicalMaterial({roughness:.1,clearcoat:1}))});let t=Math.random()*9;c.look=0;c.update=dt=>{t+=dt;c.bones.head.rotation.set(-.1+Math.sin(t*.7)*.05-(c.up||0),c.look+Math.sin(t*.43)*.25,Math.sin(t*.3)*.05)};return c;};defs.jatayu=BT.jatayu;
+defs.deer=()=>BT.deer(true);defs.chital=()=>BT.deer(false);defs.mule=BT.mule;
+// the Vanaras: strong bodies under short fur (a skin with thin shells of hair), as in the picture of Hanuman
+defs.vanara = async () => { const m = M.std('vanara', { iris: '.50', redAmt: '.2', c1: '.30,.16,.05', c2: '.12,.06,.02' }), tint = [.92 + Math.random() * .2, .9 + Math.random() * .14, .85 + Math.random() * .2], cloth = [[.46, .085, .012], [.50, .22, .02], [.30, .035, .02], [.36, .13, .03]][Math.random() * 4 | 0], dk = cloth.map(v => v * .45);
+  Object.assign(m, { lower: M.cotton({ base: cloth, deep: dk, line: [.70, .42, .10] }), sash: M.cotton({ base: cloth.map(v => v * .72), deep: dk.map(v => v * .7), line: [.70, .42, .10], hem: .03 }), tail: M.pelt(0, .02, tint), skin: M.pelt(0, .02, tint, m.skin) });
+  const c = new C.Character(await C.loadChr('assets/vanara.bin'), m); const n = C.lowDetail.value ? 0 : 4; for (let i = 1; i <= n; i++) for (const k of ['body', 'tail']) { const b = c.meshes[k], h = new T.SkinnedMesh(b.geometry, M.pelt(i / n, k === 'tail' ? .013 : .0055, tint)); h.frustumCulled = false; h.receiveShadow = true; h.name = 'hair' + i; c.root.add(h); h.bind(c.skeleton, c.root.matrixWorld); if (b.morphTargetInfluences) h.morphTargetInfluences = b.morphTargetInfluences; } return prepare(c); };
+defs.jatayu=BT.jatayu;
 export async function spawn(n) { const c = await defs[n](); return c.anim || c.update ? c : prepare(c); }
+
+const st = defs.sita; defs.sita = async () => { const c = prepare(await st()); c.anim.mouthGain = .62; return c; };

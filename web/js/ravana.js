@@ -1,13 +1,13 @@
 // Ravana's true form (Aranya 49): ten heads and twenty arms, grown from the same sculpt.
 import * as T from 'three';
-const HEADPARTS = ['xhead', 'xface', 'eyeL', 'eyeR', 'lfine', 'lbeard', 'lcrownplate', 'lcrown', 'lcrowngem', 'helper-l-eyelashes-2', 'helper-r-eyelashes-2'];
+const HEADPARTS = ['xhead', 'xface', 'eyeL', 'eyeR', 'lfine', 'llong', 'lbeard', 'lcrownplate', 'lcrown', 'lcrowngem', 'helper-l-eyelashes-2', 'helper-r-eyelashes-2'];
 const ARM = ['uarm', 'farm', 'ftw', 'hand']; for (let f = 1; f <= 5; f++) for (let k = 1; k <= 3; k++) ARM.push(`f${f}${k}`);
 export function tenHeads(c) {
-  for (const n of ['xhead', 'xface', 'xarmL', 'xarmR', 'lfine', 'lbeard', 'lcrownplate', 'lcrown', 'lcrowngem']) c.meshes[n].visible = false; 
-  c.setArmor = v => { for (const n in c.meshes) if (/^(armor|pauldron)/.test(n)) c.meshes[n].visible = v; };
+  for (const n of ['xhead', 'xface', 'xarmL', 'xarmR', 'lfine', 'llong', 'lbeard', 'lcrownplate', 'lcrown', 'lcrowngem']) c.meshes[n].visible = false; 
+  c.setArmor = v => { for (const n in c.meshes) if (/^(armor|pauldron)/.test(n)) { c.meshes[n].visible = v; c.meshes[n].userData.off = !v; } };
   const grp = [], nk = c.bones.neck, o = c.abs.neck, s = c.abs.head.y / 1.72;
   [1, -1, 2, -2, 3, -3, 4, -4, 5].forEach((k, i) => {
-    const g = new T.Group(), a = Math.abs(k); g.position.set(k * .134 * s, (.030 + .012 * a - .0042 * a * a) * s, (-.030 * a - .012) * s); g.rotation.set(0, k * .17, -k * .035); const S = .90 - .02 * a; g.scale.setScalar(S);
+    const g = new T.Group(), a = Math.abs(k); g.position.set(k * .126 * s, (.018 + .008 * a - .0046 * a * a) * s, (-.030 * a - .012) * s); g.rotation.set(0, k * .17, -k * .035); const S = .90 - .02 * a; g.scale.setScalar(S);
     for (const n of HEADPARTS) { const m = c.meshes[n]; if (!m) continue; const q = new T.Mesh(m.geometry, m.material); q.position.copy(o).negate(); q.castShadow = m.castShadow && a < 4; q.receiveShadow = true; g.add(q); }
     nk.add(g); g.userData = { k, i, base: g.rotation.clone(), S }; grp.push(g);
   });

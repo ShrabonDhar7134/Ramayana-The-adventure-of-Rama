@@ -85,7 +85,7 @@ export class Animator {
   _face(dt) {
     this.nextBlink -= dt; if (this.nextBlink < 0) { this.nextBlink = 1.6 + Math.random() * 4; this.blinkT = 0; } this.blinkT += dt; const b = this.blinkT < .07 ? this.blinkT / .07 : Math.max(0, 1 - (this.blinkT - .07) / .12);
     for (const k of ['smile', 'sad', 'browIn', 'browUp', 'browDown', 'wide', 'squint', 'press', 'sneer', 'stretch', 'pucker', 'closed', 'open']) { const v = this.expr[k] || 0, n = this.exprNow[k] ?? 0; if (v !== n) this.exprNow[k] = Math.abs(v - n) < .003 ? v : n + (v - n) * Math.min(1, dt * 5); }
-    const x = this.exprNow, m = this.mouth, want = this._viseme(dt), r = Math.min(1, dt * 16); for (const k in m) m[k] += (want[k] - m[k]) * r;
+    const x = this.exprNow, m = this.mouth, want = this._viseme(dt), r = Math.min(1, dt * 16), mg = this.mouthGain || 1; for (const k in m) m[k] += (want[k] * mg - m[k]) * r;
     const n = i => Math.sin(this.t * (.31 + i * .17) + this.seed * (i + 1)) * Math.sin(this.t * (.13 + i * .07) + i), acc = this.nod, F = (k, v) => this.c.setFace(k, T.MathUtils.clamp(v, 0, 1.2));
     F('smile', (x.smile || 0) + Math.max(0, n(1)) * .05); F('sad', x.sad || 0); F('browIn', (x.browIn || 0) + Math.max(0, n(2)) * .12 + (x.browIn > .3 ? acc * .25 : 0)); F('browUp', (x.browUp || 0) + Math.max(0, n(3)) * .10 + (x.browDown > .3 ? 0 : acc * .45)); F('browDown', (x.browDown || 0) + (x.browDown > .3 ? acc * .3 : 0));
     F('wide', (x.wide || 0) + acc * .12); F('squint', (x.squint || 0) + Math.max(0, n(4)) * .12 + (x.smile || 0) * .25); F('sneer', x.sneer || 0); F('press', (x.press || 0) * (1 - m.open * 2) + m.press + Math.max(0, n(5)) * .06); F('stretch', (x.stretch || 0) + m.stretch); F('pucker', (x.pucker || 0) + m.pucker); F('open', (x.open || 0) + m.open);

@@ -117,8 +117,8 @@ export class Character {
     this.root.updateMatrixWorld(true); this.skeleton = new THREE.Skeleton(list); this.meshes = {}; this.morphMeshes = []; this.data = data;
     for (const g of data.geos) {
       const u = g.userData, m = typeof mats[u.name] === 'object' ? mats[u.name] : mats[u.mat]; if (!m) { console.warn('no material', u.name, u.mat); continue; }
-      const s = new THREE.SkinnedMesh(g, m); s.frustumCulled = false; s.castShadow = u.mat !== 'lash' && u.mat !== 'eye' && u.mat !== 'teeth'; s.receiveShadow = true; s.name = u.name;
-      this.root.add(s); s.bind(this.skeleton, this.root.matrixWorld); this.meshes[u.name] = s; if (u.morphs.length) { s.updateMorphTargets(); this.morphMeshes.push(s); }
+      const s = new THREE.SkinnedMesh(g, m); s.frustumCulled = false; s.castShadow = u.mat !== 'lash' && u.mat !== 'eye' && u.mat !== 'teeth'; s.receiveShadow = true; let nm = u.name; for (let i = 2; this.meshes[nm]; i++) nm = u.name + '_' + i; s.name = nm;
+      this.root.add(s); s.bind(this.skeleton, this.root.matrixWorld); this.meshes[nm] = s; if (u.morphs.length) { s.updateMorphTargets(); this.morphMeshes.push(s); }
     }
     this.face = {}; this.lid = .16; this.setFace('blink', 0);
   }

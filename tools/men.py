@@ -24,6 +24,7 @@ parts+=longhair(H,hd,c['hair'],seed=c['seed'],leaf=c['leaf'])
 top_=wy-.05;b=cut(H.body(),H,lambda q:(q[:,1]<top_)&(q[:,1]>hem+.015)&(np.abs(q[:,0])<.27))
 lash=[H.helper(['helper-%s-eyelashes-%d'%(s,k)],'lash') for s in 'lr' for k in(2,)];teeth=H.helper(['helper-upper-teeth','helper-lower-teeth'],'teeth')
 parts=[b,*H.eyes(),*lash,teeth]+parts;bake_ao(parts,rays=32)
+if c['hide']:m=b.V[:,1]>wy+.02;b.ao[m]=np.maximum(b.ao[m],.80-.35*sst(H.J[BI['neck'],1]-.01,H.J[BI['neck'],1]+.06,b.V[m,1]))   # the skin is bare in the scene where he is a boy, without the hide
 if 'nopaint' not in sys.argv:paint(H,b,OUT+who,size=1024,male=True,scalp=np.array(c['hair'])**.6*.45,base=base,pic=pic,**c['skin'])
 parts.append(split_face(b))
 print('triangles',{p.name:len(quads2tris(p.F)) for p in parts},sum(len(quads2tris(p.F)) for p in parts))

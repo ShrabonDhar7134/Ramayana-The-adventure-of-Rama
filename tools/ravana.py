@@ -136,7 +136,7 @@ col=(.040,.030,.028);r=rng(21);it=[];ti=[];ec=hd.c;ro=hd.roots(900,9,-.002,.12);
 for p in ro:
     q=r.random(3);Q,rad,t=fallpath(H,hd,p,.24*k_*(.75+.45*r.random()),q,.008+.020*r.random(),n=20,wave=1.25,front=(-.2+.9*r.random()) if (p-ec)[2]/k_>-.05 else None);aa=q[2]*6;tn=np.cross(UP,rad);oo=rad*np.cos(aa)+tn*np.sin(aa)
     it.append(ribbon(Q+oo*(.0045*np.minimum(t*4,1))[:,None],nrmz(rad+oo*.45),(.032+.010*q[1])*np.minimum(.75+t,1.)*(1-.5*t**3),len(it)));ti.append(np.repeat(t,3))
-Vv=np.concatenate([x[0] for x in it]);tt_=np.concatenate(ti);arm=[BI[b_+S_] for b_ in('uarm','farm','ftw','hand') for S_ in 'LR'];W=H.wnear(Vv,8);W[:,arm]=0;W=W/np.maximum(W.sum(1,keepdims=True),1e-6);hW=np.zeros_like(W);hW[:,BI['head']]=1;f=sst(.35,.95,tt_)[:,None]*.85;W=hW*(1-f)+W*f;hair=[cards(H,it,'long',col,.2,5,W=W/W.sum(1,keepdims=True),sway=tt_**1.6*.45)]
+it_l=it[::3];Vv=np.concatenate([x[0] for x in it]);tt_=np.concatenate(ti);arm=[BI[b_+S_] for b_ in('uarm','farm','ftw','hand') for S_ in 'LR'];W=H.wnear(Vv,8);W[:,arm]=0;W=W/np.maximum(W.sum(1,keepdims=True),1e-6);hW=np.zeros_like(W);hW[:,BI['head']]=1;f=sst(.35,.95,tt_)[:,None]*.85;W=hW*(1-f)+W*f;hair=[cards(H,it,'long',col,.2,5,W=W/W.sum(1,keepdims=True),sway=tt_**1.6*.45)]
 hair.append(finehair(H,hd,hd.c+kx([0,-.06,-.115])*k_,360,21,col,.0022,.05,via=backward(hd)))
 e=hd.e;ml=(H.V[H.J.shape[0]*0:]);it=[];base_p=[]
 mid=H.V[np.unique(H.Fb)];mm=mid[(np.abs(mid[:,0])<.006*k_)&(mid[:,1]<e[1]-.058*k_)&(mid[:,1]>e[1]-.074*k_)];z0=mm[:,2].max()
@@ -160,13 +160,14 @@ lash=[H.helper(['helper-%s-eyelashes-%d'%(s,k)],'lash') for s in 'lr' for k in(2
 parts=[b,*H.eyes(),*lash,teeth]+parts+[armor];bake_ao(parts,rays=24)
 for p in parts:
     if p.mat in('gold','armor','gem','green','rudra'):p.ao=.55+.45*p.ao
-x=cut(H.body('xhead'),H,lambda q:np.zeros(len(q),bool));hw=x.W[:,[BI['head'],BI['jaw'],BI['neck'],BI['eyeL'],BI['eyeR']]].sum(1);x.sub((hw[x.F]>.75).all(1));x.ao=np.minimum(1,.35+.65*sst(H.J[BI['neck'],1]-.01,H.J[BI['neck'],1]+.10,x.V[:,1]));x.morphs={}
+m=(b.V[:,1]>wy+.02)&(b.V[:,1]<H.J[BI['neck'],1]+.02);b.ao[m]=np.maximum(b.ao[m],.80)   # his chest is seen bare in his own court and after the armour is broken
+x=cut(H.body('xhead'),H,lambda q:np.zeros(len(q),bool));hw=x.W[:,[BI['head'],BI['jaw'],BI['neck'],BI['eyeL'],BI['eyeR']]].sum(1);x.sub((hw[x.F]>.22).all(1));n_=H.J[BI['neck'],1];f_=sst(n_+.055*k_,n_-.03*k_,x.V[:,1])[:,None] if False else np.clip((n_+.055*k_-x.V[:,1])/(.085*k_),0,1)[:,None];x.V=x.V*[1,1,1]-f_*(x.V*[.38,0,0]+kx([0,.085,.045])*k_);x.ao=np.minimum(1,.35+.65*sst(H.J[BI['neck'],1]-.01,H.J[BI['neck'],1]+.10,x.V[:,1]));x.morphs={}
 for S_ in 'LR':
     y=H.body('xarm'+S_);aw=y.W[:,[BI[b_+S_] for b_ in('uarm','farm','ftw','hand')]+[BI[f'f{f}{k}{S_}'] for f in range(1,6) for k in(1,2,3)]].sum(1);y.sub((aw[y.F]>.45).all(1));y.morphs={};y.ao[:]=.9;parts.append(y)
 parts+=[x,split_face(x,'xface')]
 # lighter crown, moustache and hair for the nine other heads
 P=kx([cb_+cn_*(y*hh)+(cu_*np.sin(q)+cv_*np.cos(q))*np.interp(q,np.linspace(0,2*np.pi,64,endpoint=False),base_)*np.interp(y,pr_y,pr_r)*(1+.035*np.abs(np.sin(q*9))*(.24<y<.58)) for y in np.r_[0,.05,.16,.22,.32,.42,.50,.56,.62,.66,.72,.78,.83,.88,.95,1.] for q in np.arange(36)/36*2*np.pi*.9999]);LC=[ornament(H,[(P,grid(36,16,True),np.stack([np.tile(np.arange(36)/36*.63,16),np.repeat(np.linspace(0,.22,16),36)],1))]+KE_[:1],'lcrownplate','armor',rigid='head'),ornament(H,LG+KG[:2]+G_ear,'lcrown','gold',rigid='head'),ornament(H,LR,'lcrowngem','gem',rigid='head')];LC[0].double=True;[p.ao.__setitem__(slice(None),.9) if getattr(p,'ao',None) is not None else setattr(p,'ao',np.full(len(p.V),.9)) for p in LC]
-lm=cards(H,[(v_,f_,u_,q_) for v_,f_,u_,q_ in it_m[::3]],'lbeard',(.030,.022,.020),.2,3,W=None);lm.ao=np.full(len(lm.V),.9);lf_=finehair(H,hd,hd.c+kx([0,-.06,-.115])*k_,95,21,col,.0022,.05,via=backward(hd));lf_.name='lfine';lf_.V=lf_.V;lf_.ao=np.full(len(lf_.V),.85);parts+=LC+[lm,lf_]
-if 'nopaint' not in sys.argv:paint(H,b,OUT+who,size=1024,male=True,scalp=(.05,.04,.036),base=base,pic=pic,lip='#6a3a34',red='#8a3d2c',dark='#2a1812',vein=.6,kohl=.7,stubble=.0,pictop=.052)
+lm=cards(H,[(v_,f_,u_,q_) for v_,f_,u_,q_ in it_m[::3]],'lbeard',(.030,.022,.020),.2,3,W=None);lm.ao=np.full(len(lm.V),.9);lf_=finehair(H,hd,hd.c+kx([0,-.06,-.115])*k_,95,21,col,.0022,.05,via=backward(hd));lf_.name='lfine';lf_.V=lf_.V;lf_.ao=np.full(len(lf_.V),.85);ll=cards(H,[(v_+(v_-kx([0,0,hd.c[2]]))*[-.10,0,0],f_,u_,q_) for v_,f_,u_,q_ in it_l],'llong',col,.2,5,W=None);ll.ao=np.full(len(ll.V),.8);parts+=LC+[lm,lf_,ll]
+if 'nopaint' not in sys.argv:paint(H,b,OUT+who,size=1024,male=True,scalp=(.05,.04,.036),base=base,pic=pic,lip='#6a3a34',red='#8a3d2c',dark='#2a1812',vein=.6,kohl=.7,stubble=.0,scars=5,pictop=.052)
 parts.append(split_face(b));print({p.name:len(quads2tris(p.F)) for p in parts})
 export(OUT+who+'.bin',parts,H.J)
