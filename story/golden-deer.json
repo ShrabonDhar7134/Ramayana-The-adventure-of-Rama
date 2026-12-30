@@ -1,0 +1,751 @@
+[
+ {
+  "scene": 1,
+  "title": "Bad news in Lanka",
+  "about": "Staged. Aranya 31",
+  "lines": [
+   {
+    "who": "Lava",
+    "text": "A man came running to Lanka, and he was the first to be afraid.",
+    "source": "Filled in"
+   },
+   {
+    "who": "Akampana",
+    "text": "Janasthana is empty, my king. Khara is dead. Everyone is dead.",
+    "source": "31"
+   },
+   {
+    "who": "Ravana",
+    "text": "Who wants to die so badly? Did Indra come, with all the gods behind him?",
+    "source": "31"
+   },
+   {
+    "who": "Akampana",
+    "text": "No gods. A young man called Rama, and his brother. Wherever our soldiers ran, they saw him standing in front of them.",
+    "source": "31"
+   },
+   {
+    "who": "Ravana",
+    "text": "Then I will go and kill him.",
+    "source": "31"
+   },
+   {
+    "who": "Akampana",
+    "text": "You cannot beat him in battle. But he has a wife, and he would not live long without her.",
+    "source": "31"
+   },
+   {
+    "who": "Lava",
+    "text": "So Ravana flew to an old demon named Maricha and asked for help. Maricha begged him to leave Rama alone. And Ravana listened. He went home.",
+    "source": "31"
+   }
+  ]
+ },
+ {
+  "scene": 2,
+  "title": "The sister’s charge",
+  "about": "Staged. Aranya 32–34",
+  "lines": [
+   {
+    "who": "Lava",
+    "text": "Ten faces, and a chest scarred by the tusks of Indra’s elephant. In his own court he hid neither.",
+    "source": "32"
+   },
+   {
+    "who": "Surpanakha",
+    "text": "You drink, you please yourself, and you do not know that your border has fallen.",
+    "source": "33"
+   },
+   {
+    "who": "Surpanakha",
+    "text": "A king whose spies tell him nothing is already finished. Even dry wood has some use. A fallen king has none.",
+    "source": "33"
+   },
+   {
+    "who": "Ravana",
+    "text": "Who is this Rama? How strong is he? What weapon did he use? Who did this to you?",
+    "source": "34"
+   },
+   {
+    "who": "Surpanakha",
+    "text": "He wears bark and deerskin. I never saw him draw the bow. I only saw our army fall.",
+    "source": "34"
+   },
+   {
+    "who": "Surpanakha",
+    "text": "His brother cut me. And his wife, Sita, is fit to be your queen. Go and take her.",
+    "source": "34"
+   },
+   {
+    "who": "Surpanakha",
+    "text": "His brother cut me.",
+    "source": "34"
+   },
+   {
+    "who": "Lava",
+    "text": "She did not say that she first asked Rama to marry her.",
+    "source": "Filled in"
+   },
+   {
+    "who": "Lava",
+    "text": "Left out by her. Told in 17",
+    "source": "Filled in"
+   },
+   {
+    "who": "Lava",
+    "text": "She did not say that both brothers laughed at her, and that she then ran at Sita to kill her.",
+    "source": "Filled in"
+   },
+   {
+    "who": "Lava",
+    "text": "Left out by her. Told in 18",
+    "source": "Filled in"
+   },
+   {
+    "who": "Kusha",
+    "text": "Everything she said was true. It still was not the truth.",
+    "source": "Filled in"
+   }
+  ]
+ },
+ {
+  "scene": 3,
+  "title": "A guest at the hermitage",
+  "about": "Staged. Aranya 35–36",
+  "lines": [
+   {
+    "who": "Lava",
+    "text": "Maricha had given up everything. He wore black deerskin, ate what the forest gave him, and hoped to be forgotten.",
+    "source": "35. The hope is filled in"
+   },
+   {
+    "who": "Lava",
+    "text": "He offered his king water, and the food of the forest.",
+    "source": "35"
+   },
+   {
+    "who": "Maricha",
+    "text": "You were here only a little while ago. Why have you come back so soon?",
+    "source": "35"
+   },
+   {
+    "who": "Ravana",
+    "text": "You will become a golden deer, spotted with silver. Sita will want it. The brothers will leave her. I will do the rest.",
+    "source": "36"
+   },
+   {
+    "who": "Ravana",
+    "text": "Once she is gone, grief will finish Rama for me.",
+    "source": "36"
+   }
+  ]
+ },
+ {
+  "scene": 4,
+  "title": "What Maricha remembers",
+  "about": "You are Rama. Aranya 37–39",
+  "lines": [
+   {
+    "who": "Maricha",
+    "text": "He was a boy, my king. He had no beard yet. I had the strength of a thousand elephants, and I laughed at him.",
+    "source": "38"
+   },
+   {
+    "who": "Kusha",
+    "text": "Hold it. Wait until the circle is small. He is not in a hurry, and he never was.",
+    "source": "Filled in"
+   },
+   {
+    "who": "Kusha",
+    "text": "No. That is not how he tells it. The arrow did not miss.",
+    "source": "Filled in"
+   },
+   {
+    "who": "Maricha",
+    "text": "One arrow threw me a hundred yojanas into the sea. My companions died there. He chose to leave me alive.",
+    "source": "38"
+   },
+   {
+    "who": "Maricha",
+    "text": "I went back. I took the shape of a beast, with two others like me. He was dressed as a hermit now. I thought he would be weak.",
+    "source": "39"
+   },
+   {
+    "who": "Maricha",
+    "text": "Two arrows found my friends. I had already turned. I have been running since that day.",
+    "source": "39"
+   },
+   {
+    "who": "Maricha",
+    "text": "I see him behind every tree. I hear a word begin with “Ra” and I shake.",
+    "source": "39"
+   }
+  ]
+ },
+ {
+  "scene": 5,
+  "title": "First counsel",
+  "about": "Advise Maricha. Aranya 40–42",
+  "lines": [
+   {
+    "who": "Maricha",
+    "text": "People who say pleasant things are easy to find, my king. It is hard to find someone who will say what helps, and harder to find someone who will listen.",
+    "source": "37"
+   },
+   {
+    "who": "Maricha",
+    "text": "He is not cruel, and he is not a fool. He left a kingdom to keep his father’s word.",
+    "source": "37"
+   },
+   {
+    "who": "Maricha",
+    "text": "Ask Vibhishana. Ask anyone honest. Then go home to your own wives.",
+    "source": "37–38"
+   },
+   {
+    "who": "Ravana",
+    "text": "I did not ask for your opinion. Do this and half my kingdom is yours. Refuse and I kill you here.",
+    "source": "40"
+   },
+   {
+    "who": "Ravana",
+    "text": "When he is far away, cry out in his voice. Call Sita. Call Lakshmana.",
+    "source": "40"
+   },
+   {
+    "who": "Kusha",
+    "text": "We stop here. He will die if he goes, and die if he stays. What would you tell him?",
+    "source": "Filled in"
+   },
+   {
+    "who": "Maricha",
+    "text": "The ministers who let you do this deserve to die for it. You will fall, and Lanka will fall with you.",
+    "source": "41"
+   },
+   {
+    "who": "Maricha",
+    "text": "If I must die, let it be by his hand and not by yours. Come. Let us go.",
+    "source": "41–42"
+   }
+  ]
+ },
+ {
+  "scene": 6,
+  "title": "The deer",
+  "about": "You are Sita. Aranya 42",
+  "lines": [
+   {
+    "who": "Lava",
+    "text": "That morning she went out to gather flowers.",
+    "source": "42"
+   },
+   {
+    "who": "Lava",
+    "text": "Karnikara, ashoka, mango. She knew every tree here by name.",
+    "source": "42. The names are filled in"
+   },
+   {
+    "who": "Kusha",
+    "text": "You know who it is. She does not.",
+    "source": "Filled in"
+   }
+  ]
+ },
+ {
+  "scene": 7,
+  "title": "Second counsel",
+  "about": "You are Rama. Aranya 43",
+  "lines": [
+   {
+    "who": "Sita",
+    "text": "Come and look! Both of you! It has stolen my heart. Bring it to me alive, and it can live with us.",
+    "source": "43"
+   },
+   {
+    "who": "Sita",
+    "text": "And if it cannot be caught, I would like its golden skin to sit on. I know it is not a graceful thing to want.",
+    "source": "43"
+   },
+   {
+    "who": "Lakshmana",
+    "text": "There is no such animal in this world. I think it is Maricha.",
+    "source": "43"
+   },
+   {
+    "who": "Kusha",
+    "text": "His brother has just told him the truth. Should he go?",
+    "source": "Filled in"
+   },
+   {
+    "who": "Rama",
+    "text": "Look at it, Lakshmana. Whose heart would it not catch? And if this is Maricha, as you say, then Maricha must be killed.",
+    "source": "43"
+   },
+   {
+    "who": "Rama",
+    "text": "Guard Sita every moment. Trust no one. Jatayu will help you. I will come back quickly.",
+    "source": "43"
+   }
+  ]
+ },
+ {
+  "scene": 8,
+  "title": "The chase",
+  "about": "You are Rama. Aranya 44",
+  "lines": [
+   {
+    "who": "Rama",
+    "text": "Slowly. It wants to be seen.",
+    "source": "Filled in"
+   },
+   {
+    "who": "Rama",
+    "text": "There. And gone again.",
+    "source": "44. Wording ours"
+   },
+   {
+    "who": "Lava",
+    "text": "He was tired, and he was angry. He stopped in the shade.",
+    "source": "44"
+   },
+   {
+    "who": "Kusha",
+    "text": "He did not look back. There was nothing to see. The smoke from the hut had been gone for a long time.",
+    "source": "Filled in"
+   },
+   {
+    "who": "Lava",
+    "text": "And there it was again, standing among the others as if nothing had happened.",
+    "source": "44"
+   },
+   {
+    "who": "Lava",
+    "text": "He took out an arrow that Brahma himself had made. It shone like a snake with fire in its mouth.",
+    "source": "44"
+   },
+   {
+    "who": "Kusha",
+    "text": "Stop. The arrow did not miss. Take him back a few steps.",
+    "source": "Filled in"
+   },
+   {
+    "who": "Maricha",
+    "text": "Sita! Lakshmana!",
+    "source": "Filled in"
+   },
+   {
+    "who": "Maricha",
+    "text": "Maricha, in Rama’s voice",
+    "source": "Filled in"
+   },
+   {
+    "who": "Rama",
+    "text": "Lakshmana said it was Maricha. What will Sita think when she hears that?",
+    "source": "44"
+   },
+   {
+    "who": "Lava",
+    "text": "He took meat from another deer and hurried home. He was very far away.",
+    "source": "44"
+   }
+  ]
+ },
+ {
+  "scene": 9,
+  "title": "Third counsel",
+  "about": "You are Lakshmana. Aranya 45",
+  "lines": [
+   {
+    "who": "Sita",
+    "text": "That was his voice. Go to him!",
+    "source": "45"
+   },
+   {
+    "who": "Lakshmana",
+    "text": "No one alive can defeat him. That voice was a trick. He left you in my care, and I will not leave you.",
+    "source": "45"
+   },
+   {
+    "who": "Sita",
+    "text": "You are an enemy who looks like a friend. You want him dead so that you can have me.",
+    "source": "45"
+   },
+   {
+    "who": "Sita",
+    "text": "Did Bharata send you? Or is this your own idea? I will not live without Rama, and no other man will ever touch me.",
+    "source": "45"
+   },
+   {
+    "who": "Lakshmana",
+    "text": "I cannot answer you. You are like a goddess to me. Those words are hot iron.",
+    "source": "45"
+   },
+   {
+    "who": "Lakshmana",
+    "text": "Please. Wait a little. He will come.",
+    "source": "Filled in"
+   },
+   {
+    "who": "Lava",
+    "text": "He has his brother’s order. She has made it impossible to obey. Tell him what to do.",
+    "source": "Filled in"
+   },
+   {
+    "who": "Lakshmana",
+    "text": "You who live in this forest, hear what she has said to me. Protect her. May I find her here when I come back with Rama.",
+    "source": "45"
+   },
+   {
+    "who": "Kusha",
+    "text": "He looked back. The song is clear about that.",
+    "source": "45"
+   },
+   {
+    "who": "Lava",
+    "text": "He looked back ",
+    "source": "Filled in"
+   },
+   {
+    "who": "Lava",
+    "text": "again and again",
+    "source": "Filled in"
+   },
+   {
+    "who": "Lava",
+    "text": ". Then the trees closed.",
+    "source": "Filled in"
+   },
+   {
+    "who": "Lava",
+    "text": "Then the trees closed behind him.",
+    "source": "Filled in"
+   },
+   {
+    "who": "Sita",
+    "text": "Go to him.",
+    "source": "45"
+   }
+  ]
+ },
+ {
+  "scene": 10,
+  "title": "Fourth counsel",
+  "about": "You are Sita. Aranya 46–48",
+  "lines": [
+   {
+    "who": "Lava",
+    "text": "A holy man came out of the trees. The wind stopped. The river slowed down.",
+    "source": "46"
+   },
+   {
+    "who": "The holy man",
+    "text": "Who are you, and whose? A woman like you should not be alone among wild beasts.",
+    "source": "46"
+   },
+   {
+    "who": "Lava",
+    "text": "He praised her. It was not the way a holy man speaks to anyone.",
+    "source": "46"
+   },
+   {
+    "who": "Lava",
+    "text": "She offered him a seat, and water, and food from the forest. She kept looking at the trees.",
+    "source": "46"
+   },
+   {
+    "who": "Kusha",
+    "text": "A guest must be honoured. But something is wrong with this one. What should she do?",
+    "source": "Filled in"
+   },
+   {
+    "who": "Sita",
+    "text": "I am Sita, daughter of Janaka and wife of Rama. He gave up a throne to keep his father’s word. Sit, if you will. He will be back soon.",
+    "source": "47"
+   },
+   {
+    "who": "The holy man",
+    "text": "I am Ravana. Gods run from my name. Come to Lanka, and be first among my wives.",
+    "source": "Filled in"
+   },
+   {
+    "who": "Sita",
+    "text": "I belong to Rama as light belongs to the sun.",
+    "source": "47. Wording ours"
+   },
+   {
+    "who": "The holy man",
+    "text": "The wind is careful around me. I took my own brother’s flying palace. What is one exiled man?",
+    "source": "Filled in"
+   },
+   {
+    "who": "Sita",
+    "text": "You might steal Indra’s wife and live. You will not steal me and live.",
+    "source": "48"
+   }
+  ],
+  "choices": [
+   {
+    "who": "Sita",
+    "choice": "The lion",
+    "text": "Rama is a lion, and you are a jackal.",
+    "source": "47"
+   },
+   {
+    "who": "Sita",
+    "choice": "The cobra",
+    "text": "You would sooner pull a fang from a living cobra.",
+    "source": "47"
+   },
+   {
+    "who": "Sita",
+    "choice": "The fire",
+    "text": "You want to carry fire home wrapped in your clothes.",
+    "source": "47"
+   },
+   {
+    "who": "Sita",
+    "choice": "The ocean",
+    "text": "He is the ocean, and you are a ditch.",
+    "source": "47"
+   },
+   {
+    "who": "Sita",
+    "choice": "The razor",
+    "text": "You are licking the edge of a razor.",
+    "source": "47"
+   },
+   {
+    "who": "Sita",
+    "choice": "The eagle",
+    "text": "Next to Garuda, king of birds, you are a crow.",
+    "source": "47"
+   },
+   {
+    "who": "Sita",
+    "choice": "The stone",
+    "text": "You would swim the sea with a stone around your neck.",
+    "source": "47"
+   },
+   {
+    "who": "Sita",
+    "choice": "The gold",
+    "text": "He is gold, and you are lead.",
+    "source": "47"
+   }
+  ]
+ },
+ {
+  "scene": 11,
+  "title": "The taking",
+  "about": "You are Sita. Aranya 49",
+  "lines": [
+   {
+    "who": "Lava",
+    "text": "Ten faces. Twenty arms. Black as a storm cloud, in red and gold. This was what had been sitting at her door.",
+    "source": "49"
+   },
+   {
+    "who": "Lava",
+    "text": "Every one of them heard. Nothing answered.",
+    "source": "Filled in"
+   },
+   {
+    "who": "Sita",
+    "text": "Jatayu! Tell Rama. Tell Lakshmana. Tell them everything.",
+    "source": "49"
+   }
+  ],
+  "choices": [
+   {
+    "who": "Sita",
+    "choice": "Call to Lakshmana",
+    "text": "Lakshmana! You do not even know.",
+    "source": "49"
+   },
+   {
+    "who": "Sita",
+    "choice": "Call to Rama",
+    "text": "Rama, you gave up everything for what is right. Do you not see this wrong?",
+    "source": "49"
+   },
+   {
+    "who": "Sita",
+    "choice": "Call to the trees",
+    "text": "Karnikara trees, tell him. You who live in these trees, tell him Ravana has taken me.",
+    "source": "49"
+   },
+   {
+    "who": "Sita",
+    "choice": "Call to the river",
+    "text": "Godavari, tell him.",
+    "source": "49"
+   }
+  ]
+ },
+ {
+  "scene": 12,
+  "title": "Jatayu’s last battle",
+  "about": "You are Jatayu. Aranya 50–52",
+  "lines": [
+   {
+    "who": "Jatayu",
+    "text": "I am Jatayu, a king among birds, and I keep the old law. A king protects other men’s wives. He does not steal them.",
+    "source": "50"
+   },
+   {
+    "who": "Jatayu",
+    "text": "What did Rama ever do to your city?",
+    "source": "50"
+   },
+   {
+    "who": "Jatayu",
+    "text": "I am sixty thousand years old. You are young, with a bow, armour and a chariot. You still will not take her while I live.",
+    "source": "50"
+   },
+   {
+    "who": "Lava",
+    "text": "He took up a second bow, and the sky filled with arrows.",
+    "source": "51"
+   },
+   {
+    "who": "Kusha",
+    "text": "He knew he could not win. He said so. Watch what he breaks.",
+    "source": "Filled in"
+   },
+   {
+    "who": "Lava",
+    "text": "The chariot came apart in the air. Ravana caught Sita, leapt down to the ground, and rose again.",
+    "source": "51"
+   },
+   {
+    "who": "Lava",
+    "text": "Ten arms fell. Ten arms grew back.",
+    "source": "51"
+   },
+   {
+    "who": "Lava",
+    "text": "She ran to him and wept over him as if he were her own family.",
+    "source": "51"
+   },
+   {
+    "who": "Lava",
+    "text": "She held on to a tree, and he tore her away from it.",
+    "source": "52"
+   },
+   {
+    "who": "Lava",
+    "text": "Jatayu is not dead yet. Remember that.",
+    "source": "Filled in"
+   },
+   {
+    "who": "Lava",
+    "text": "Filled in. Rama finds him alive in 67–68",
+    "source": "Filled in"
+   }
+  ]
+ },
+ {
+  "scene": 13,
+  "title": "What falls from the sky",
+  "about": "You are Sita. Aranya 52–54",
+  "lines": [
+   {
+    "who": "Lava",
+    "text": "Her flowers fell, and her ornaments fell like stars. Animals ran after her shadow on the ground.",
+    "source": "52"
+   },
+   {
+    "who": "Lava",
+    "text": "He did not answer. He was in a hurry.",
+    "source": "53–54"
+   },
+   {
+    "who": "Kusha",
+    "text": "No. She saw them. Look down, to the ",
+    "source": "Filled in"
+   },
+   {
+    "who": "Kusha",
+    "text": "left. Five of them.",
+    "source": "Filled in"
+   },
+   {
+    "who": "Lava",
+    "text": "Five of them, on a mountain. She did not know their names. She let them have the only proof there was.",
+    "source": "54. The last sentence is filled in"
+   },
+   {
+    "who": "Lava",
+    "text": "Ravana did not notice.",
+    "source": "54"
+   }
+  ],
+  "choices": [
+   {
+    "who": "Sita",
+    "choice": "The deer",
+    "text": "You needed a deer to get past my husband. That is what your courage is worth.",
+    "source": "53"
+   },
+   {
+    "who": "Sita",
+    "choice": "The old bird",
+    "text": "You fought an old bird. Where is the glory in that?",
+    "source": "53"
+   },
+   {
+    "who": "Sita",
+    "choice": "The empty hut",
+    "text": "You came when no one was home. A thief does that, not a king.",
+    "source": "53"
+   }
+  ]
+ },
+ {
+  "scene": 14,
+  "title": "The blade of straw",
+  "about": "You are Sita. Aranya 54–56",
+  "lines": [
+   {
+    "who": "Lava",
+    "text": "He walked her past pillars of ivory and gold. She covered her face.",
+    "source": "55"
+   },
+   {
+    "who": "Ravana",
+    "text": "No one can cross that ocean. Be my queen, and all of this is yours.",
+    "source": "55"
+   },
+   {
+    "who": "Sita",
+    "text": "I am Rama’s wife. He will come, and that will be the end of you.",
+    "source": "56"
+   },
+   {
+    "who": "Ravana",
+    "text": "You have twelve months. After that, my cooks will prepare you for the table.",
+    "source": "56"
+   },
+   {
+    "who": "Lava",
+    "text": "He sent eight spies back to Janasthana. And he gave her to the guards.",
+    "source": "54, 56"
+   },
+   {
+    "who": "Lava",
+    "text": "They took her to a grove of ashoka trees. The same flowers she had been picking that morning.",
+    "source": "56. The second sentence is filled in"
+   },
+   {
+    "who": "Kusha",
+    "text": "A straw is a very small wall.",
+    "source": "Filled in"
+   },
+   {
+    "who": "Lava",
+    "text": "It held.",
+    "source": "Filled in"
+   }
+  ]
+ }
+]
