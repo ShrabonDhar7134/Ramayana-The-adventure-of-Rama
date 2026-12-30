@@ -48,7 +48,7 @@ export class Animator {
     for (const S of 'LR') { const g = this['curl' + S] ?? this.curl, F = this.c.fing[S], live = this['curl' + S] == null && g < .6, sd = this.seed + (S === 'L' ? 0 : 31), tk = live ? this.talk : 0;
       const ease = live ? Math.sin(this.t * .37 + sd) * .05 - tk * (.10 + .10 * Math.sin(this.t * 1.9 + sd)) : 0;
       for (let f = 2; f <= 5; f++) { const u = g + ease + (live ? Math.sin(this.t * (.5 + .13 * f) + sd + f * 1.7) * .035 : 0), fan = .60 + .13 * f; qd.setFromAxisAngle(F.n, F.add[f] * T.MathUtils.clamp(.72 + g * .4 - tk * .25, 0, 1));
-        for (let k = 1; k <= 3; k++) { const a = u * fan * (k === 1 ? .85 : k === 2 ? 1.45 : .85) * 1.15, q = B[`f${f}${k}${S}`].quaternion; q.setFromAxisAngle(F.axis, a); if (k === 1) q.multiply(qd); } }
+        for (let k = 1; k <= 3; k++) { const hk = this['hook' + S] || 0, a = u * fan * (k === 1 ? .85 - hk * .62 : k === 2 ? 1.45 + hk * .1 : .85) * 1.15, q = B[`f${f}${k}${S}`].quaternion; q.setFromAxisAngle(F.axis, a); if (k === 1) q.multiply(qd); } }
       const th = T.MathUtils.clamp(.62 + g * .3 - tk * .2, 0, 1); B['f11' + S].quaternion.setFromAxisAngle(this.c.thumbAxis[S], .12 + g * .45).multiply(qd.setFromAxisAngle(F.n, F.add[1] * th)); for (let k = 2; k <= 3; k++) B[`f1${k}${S}`].quaternion.setFromAxisAngle(F.thumbFlex, .10 + g * .45); }
     // breathing
     const br = Math.sin(this.t * 1.7) * .012 * this.breath; E.set(-br * 1.4, 0, 0); B.chest.quaternion.multiply(qa.setFromEuler(E)); E.set(br, 0, 0); B.neck.quaternion.multiply(qa.setFromEuler(E));
@@ -80,8 +80,12 @@ export class Animator {
     const el = va.clone().addScaledVector(dir, x).addScaledVector(pole, y), end = va.clone().addScaledVector(dir, d);
     const rotTo = (bone, from, to) => { qa.setFromUnitVectors(from.normalize(), to.normalize()); bone.getWorldQuaternion(qb); qb.premultiply(qa); bone.parent.getWorldQuaternion(qa); bone.quaternion.copy(qa.invert().multiply(qb)); bone.updateMatrixWorld(true); };
     rotTo(A, vb.clone().sub(va), el.clone().sub(va)); F.getWorldPosition(vb); H.getWorldPosition(vc); rotTo(F, vc.clone().sub(vb), end.clone().sub(vb));
+    if (o.rot && k[0] === 'a') { // the forearm carries most of the hand's roll, as the two bones of a real one do
+      const ax = vc.copy(H.position).normalize(); H.parent.getWorldQuaternion(qa); qa.invert().multiply(o.rot); const p = qa.x * ax.x + qa.y * ax.y + qa.z * ax.z; let tw = 2 * Math.atan2(p, qa.w); tw = Math.atan2(Math.sin(tw), Math.cos(tw)); F.quaternion.multiply(qb.setFromAxisAngle(ax, tw * .62 * o.w)); F.updateMatrixWorld(true); }
     if (o.rot) { H.parent.getWorldQuaternion(qa); H.quaternion.slerp(qa.invert().multiply(o.rot), o.w); H.updateMatrixWorld(true); }
   }
+  // the world rotation that points hand S's fingers along f with the palm facing n
+  handRot(S, f, n) { const fr = (d, m) => { const z = d.clone().normalize(), y = m.clone().addScaledVector(z, -m.dot(z)).normalize(); return new T.Matrix4().makeBasis(y.clone().cross(z), y, z); }, ch = this.c, d = ch.fdir[S], r = fr(d, ch.curlAxis[S].clone().cross(d)), w = fr(f, n); return new T.Quaternion().setFromRotationMatrix(w.multiply(r.transpose())); }
   _face(dt) {
     this.nextBlink -= dt; if (this.nextBlink < 0) { this.nextBlink = 1.6 + Math.random() * 4; this.blinkT = 0; } this.blinkT += dt; const b = this.blinkT < .07 ? this.blinkT / .07 : Math.max(0, 1 - (this.blinkT - .07) / .12);
     for (const k of ['smile', 'sad', 'browIn', 'browUp', 'browDown', 'wide', 'squint', 'press', 'sneer', 'stretch', 'pucker', 'closed', 'open']) { const v = this.expr[k] || 0, n = this.exprNow[k] ?? 0; if (v !== n) this.exprNow[k] = Math.abs(v - n) < .003 ? v : n + (v - n) * Math.min(1, dt * 5); }
@@ -101,7 +105,7 @@ export class Animator {
 }
 Animator.VIS = { _: { open: 0, pucker: 0, stretch: 0, press: 0 }, a: { open: .34, pucker: 0, stretch: .06, press: 0 }, e: { open: .17, pucker: 0, stretch: .30, press: 0 }, o: { open: .21, pucker: .55, stretch: 0, press: 0 }, m: { open: 0, pucker: .08, stretch: 0, press: .45 }, f: { open: .05, pucker: .15, stretch: 0, press: .15 }, c: { open: .09, pucker: .05, stretch: .10, press: 0 } };
 export function prepare(ch) { // finger axes from the rest pose
-  ch.curlAxis = {}; ch.thumbAxis = {}; for (const S of 'LR') { const A = ch.abs, d = A['f33' + S].clone().sub(A['f31' + S]).normalize(), across = A['f51' + S].clone().sub(A['f21' + S]).normalize(); const palm = d.clone().cross(across).normalize(); ch.curlAxis[S] = across.clone().addScaledVector(d, -across.dot(d)).normalize().multiplyScalar(S === 'L' ? -1 : -1); ch.thumbAxis[S] = d.clone().multiplyScalar(S === 'L' ? 1 : -1); ch['palm' + S] = palm;
+  ch.curlAxis = {}; ch.thumbAxis = {}; for (const S of 'LR') { const A = ch.abs, d = A['f33' + S].clone().sub(A['f31' + S]).normalize(), across = A['f51' + S].clone().sub(A['f21' + S]).normalize(); const palm = d.clone().cross(across).normalize(); ch.curlAxis[S] = across.clone().addScaledVector(d, -across.dot(d)).normalize().multiplyScalar(S === 'L' ? -1 : -1); ch.thumbAxis[S] = d.clone().multiplyScalar(S === 'L' ? 1 : -1); ch['palm' + S] = palm; (ch.fdir ||= {})[S] = d;
     // resting hands: fingers lie together and the thumb comes in, instead of the flat splay of the sculpt
     const n = ch.curlAxis[S].clone().cross(d).normalize(), dir = (f, a = 1, b = 3) => { const v = A[`f${f}${b}${S}`].clone().sub(A[`f${f}${a}${S}`]); return v.addScaledVector(n, -v.dot(n)).normalize(); }, d3 = dir(3), sg = v => Math.atan2(v.clone().cross(d3).dot(n), v.dot(d3)), add = { 1: sg(dir(1)) };
     for (let f = 2; f <= 5; f++) add[f] = sg(dir(f)); (ch.fing ||= {})[S] = { n, add, axis: ch.curlAxis[S], thumbFlex: n.clone().multiplyScalar(Math.sign(add[1])).addScaledVector(ch.curlAxis[S], .6).normalize() }; }
