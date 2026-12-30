@@ -27,5 +27,6 @@ Then open http://localhost:8000. `?scene=8` starts at a scene, and `viewer.html?
 - Story: Valmiki Ramayana, paraphrased from the translation at sanskritdocuments.org. Lines are never quotations, and anything the text does not say is marked "Filled in".
 - Bodies are shaped from the MakeHuman base mesh (CC0).
 - Skin detail on faces and bodies is blended from the MakeHuman project skin photographs (the images are marked CC0 / public domain).
+- Rocks, ferns, bark, ground and moss are scans from [Poly Haven](https://polyhaven.com) (CC0): rock_moss_set_01, rock_moss_set_02, fern_02, bark_brown_02, forest_leaves_02, forest_leaves_03, forest_ground_06.
 - The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 - three.js (MIT). Rozha One and Tiro Devanagari Sanskrit (SIL Open Font Licence).
