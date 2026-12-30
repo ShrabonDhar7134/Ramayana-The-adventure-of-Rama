@@ -2,13 +2,13 @@
 
 A story-driven 2D browser game of Valmiki's Ramayana. Players walk through key episodes, face the same dilemmas as the characters, and compare their counsel with the cited epic. Short quizzes before and after measure what changed.
 
-The first chapter is **The Golden Deer** (Aranya Kanda, sargas 31 to 56): fourteen scenes, four pauses for counsel, a before and after quiz, and a library of cards. It is being rebuilt as a painted, side-on 2D game. An earlier 3D version stays in this repository's history, up to commit `35a0525`.
+The first chapter is **The Golden Deer** (Aranya Kanda, sargas 31 to 56): fourteen scenes, four pauses for counsel, a before and after quiz, and a library of cards. It is being rebuilt as a painted, side-on 2D game; scene 6, Sita's flowers and the deer, is playable now. An earlier 3D version stays in this repository's history, up to commit `35a0525`.
 
 ## Folders
 
 - `web/` is the site: plain JavaScript, with no build step.
 - `story/` holds the dialogue with its sources, scene by scene.
-- `tools/` holds the Python scripts that cut and prepare the art.
+- `tools/art/` holds the Python scripts that cut and prepare the art. The other files in `tools/` play the game in a test browser.
 
 ## Run it on your computer
 
