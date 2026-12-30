@@ -21,6 +21,12 @@ def photo(name):
     return _ph[name]
 def samp(img,uv):
     y=(1-uv[...,1])*2048-.5;x=uv[...,0]*2048-.5;return np.stack([nd.map_coordinates(img[...,k],[y,x],order=1,mode='nearest') for k in range(img.shape[2])],-1)
+def picture(who,flat=.6,lift=1.):
+    """face colours taken from a picture (tools/face): evened out so that the game's own light can do the shading. Returns (rgb, confidence, skin tone)"""
+    a=np.asarray(Image.open(f'face/{who}_face.png'),float)/255;c,w=a[...,:3],a[...,3];l=np.log(np.maximum(c,.012));L=l.mean(-1);n=c.shape[0]
+    core=(w>.8);med=np.median(l[core&(L>np.percentile(L[core],35))],0);sk=core&(np.abs(l-med).max(-1)<.75);sk=nd.binary_opening(sk,iterations=2);g=lambda x,s:nd.gaussian_filter(x,s*n/1280)
+    k=g(sk.astype(float),70)+1e-3;low=np.stack([g(np.where(sk,l[...,j]-med[j],0),70)/k for j in range(3)],-1);low*=np.clip(k*3,0,1)[...,None]
+    l=l-flat*low;return np.clip(np.exp(l)*lift,0,1),w,np.exp(np.median(l[sk],0))*lift
 def browhairs(H,P,N,size,brow,male,shape,seed,thick=1.):
     """draw every eyebrow hair into the texture: (x,y) on the face -> texel through the painted positions"""
     from PIL import ImageDraw
@@ -37,9 +43,9 @@ def browhairs(H,P,N,size,brow,male,shape,seed,thick=1.):
             z=(px[ii]*w[...,None]).sum(1)*SS;o=int(255*(.62+.38*r.random())*np.interp(u,[0,.05,.22],[.25,.55,1]))
             for j in range(4):d.line([tuple(z[j]),tuple(z[j+1])],fill=int(o*(1-.18*j)),width=max(1,int(round((3.9-.7*j)*thick*size/1280))))
     a=np.asarray(im.resize((size,size),Image.LANCZOS),float)/255;soft=nd.gaussian_filter(a,2.2);return np.clip(a*1.3+soft*.45,0,1)
-def paint(H,body,out,base='#8a5a3c',lip='#8c4a42',red='#a04a38',dark='#4a2c22',size=2048,male=True,stubble=.0,age=0.,brow=1.,browcol='#17100d',kohl=0.,sheen=None,vein=0.,seed=1,sindoor=0,scars=0,mouthdark=.4,henna=0,scalp=None,browshape=(0,0),skin=None,facesize=1280,browthick=1.):
-    for win,sz,suf in((None,size,''),(WIN,facesize,'f')):_paint(H,body,out+suf,win,base,lip,red,dark,sz,male,stubble,age,brow,browcol,kohl,sheen,vein,seed,sindoor,scars,mouthdark,henna,scalp,browshape,skin or ('old' if age>.8 else 'middleage' if age>.3 else 'young')+('_lightskinned_male_diffuse' if male else '_lightskinned_female_diffuse')+('' if age>.3 else '2' if male else '3'),browthick)
-def _paint(H,body,out,win,base,lip,red,dark,size,male,stubble,age,brow,browcol,kohl,sheen,vein,seed,sindoor,scars,mouthdark,henna,scalp,browshape,skin,browthick):
+def paint(H,body,out,base='#8a5a3c',lip='#8c4a42',red='#a04a38',dark='#4a2c22',size=2048,male=True,stubble=.0,age=0.,brow=1.,browcol='#17100d',kohl=0.,sheen=None,vein=0.,seed=1,sindoor=0,scars=0,mouthdark=.4,henna=0,scalp=None,browshape=(0,0),skin=None,facesize=1280,browthick=1.,pic=None,pictop=9.):
+    for win,sz,suf in((None,size,''),(WIN,facesize,'f')):_paint(H,body,out+suf,win,base,lip,red,dark,sz,male,stubble,age,brow,browcol,kohl,sheen,vein,seed,sindoor,scars,mouthdark,henna,scalp,browshape,skin or ('old' if age>.8 else 'middleage' if age>.3 else 'young')+('_lightskinned_male_diffuse' if male else '_lightskinned_female_diffuse')+('' if age>.3 else '2' if male else '3'),browthick,pic,pictop)
+def _paint(H,body,out,win,base,lip,red,dark,size,male,stubble,age,brow,browcol,kohl,sheen,vein,seed,sindoor,scars,mouthdark,henna,scalp,browshape,skin,browthick,pic=None,pictop=9.):
     vi=body.vi;s=H.scale;V=H.V
     eL,eR=H.J[BI['eyeL']],H.J[BI['eyeR']]
     masks=np.stack([
@@ -91,7 +97,7 @@ def _paint(H,body,out,win,base,lip,red,dark,size,male,stubble,age,brow,browcol,k
     # nails
     # brow underpaint
     bm=np.zeros((size,size))
-    if win is not None:bm=browhairs(H,P,N,size,brow,male,browshape,seed,browthick);mix(rgb(browcol),np.clip(bm,0,1)*.93)
+    if win is not None and pic is None:bm=browhairs(H,P,N,size,brow,male,browshape,seed,browthick);mix(rgb(browcol),np.clip(bm,0,1)*.93)
     # hairline scalp darkening + stubble
     hc=(H.J[BI['eyeL']]+H.J[BI['eyeR']])/2;yy=(P[...,1]-hc[1])/s;zz=(P[...,2]-hc[2])/s;xx=np.abs(P[...,0])/s
     if scalp is not None:
@@ -110,6 +116,11 @@ def _paint(H,body,out,win,base,lip,red,dark,size,male,stubble,age,brow,browcol,k
         f=sst(-.2,.9,N[...,1])*.35;mix(rgb(sheen),f)
     col*=(.93+.14*n3)[...,None]
     cav=.72+.28*ao;tint=np.stack([cav**.9,cav**1.02,cav**1.05],-1);col=col*tint
+    if win is not None and pic is not None:
+        pc,pw,_=pic;ev=np.nonzero(tmag('ears/l-ear-scale-incr','ears/r-ear-scale-incr')>.12)[0];de=np.full((size,size),1.);nr=(head>.2)&(np.abs(P[...,0])>.04*s);de[nr]=cKDTree(V[ev]).query(P[nr])[0]/s
+        jy=(P[...,1]-(eL+eR)[1]/2)/s;low=sst(-.03,-.05,jy);w=pw*sst(pictop+.004,pictop-.004,jy)*sst(.3,.9,head)*sst(.004,.016,de)*sst(-.125,-.095,jy);w=nd.gaussian_filter(w,3)*np.clip(pw*3,0,1);w=np.where(cov>0,w,0);col=col*(1-w[...,None])+pc*w[...,None]
+        dk=sst(-.75,-1.25,np.log(pc.mean(-1)+.01)-np.log(pic[2].mean()))*sst(.050,.060,np.abs(P[...,0])/s)*sst(-.02,.005,jy+.0);dk=np.clip(nd.gaussian_filter(dk,9)*1.2,0,1)*head;tex_=(.8+.4*noise(Q*np.array([.25,1,.25]),700,3))[...,None];col=col*(1-.9*dk[...,None])+np.array(scalp if scalp is not None else [.05,.04,.03])*tex_*.9*dk[...,None]
+        col=col*(1-(q*max(kohl,.22)*head)[...,None]*.8)
     # normal map from height
     h=n3*.00022+fbm(Q,520,2,77)*.00022+np.clip(lum,-.35,.25)*(.0011+.0008*age)*(1-hairy)-sst(.60,.80,noise(Q,1150,31))*.00010*head+lm*noise(Q*np.array([1,.1,.3]),700,5)*.0007-bm*.0002*0
     if age:

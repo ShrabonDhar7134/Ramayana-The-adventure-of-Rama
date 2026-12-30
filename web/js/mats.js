@@ -37,6 +37,34 @@ export function hide({ base = [.24, .085, .026], dark = [.07, .027, .012], spot 
     vec2 g=vU*17.; vec2 i=floor(g),h=fract(g)-.5; vec2 o=vec2(h13(vec3(i,1.)),h13(vec3(i,2.)))-.5; float s=smoothstep(.24,.13,length(h-o*.4))*step(.35,h13(vec3(i,3.)))*smoothstep(.12,.3,m)*${spots.toFixed(1)}; c=mix(c,${v(spot)},s*.8); diffuseColor.rgb*=c;`,
     `float a=vn(vec3(vU.x*70.,vU.y*420.,1.)),b=vn(vec3(vU.x*70.,vU.y*420.+.4,1.)); normal=normalize(normal+normalize(dFdy(vViewPosition)+1e-6)*(a-b)*.9*(1.-smoothstep(.3,1.2,fwidth(vU.y*420.))));`);
 }
+// Plain woven cotton: soft folds of colour, a faint slub, and two thin woven lines above the hem.
+export function cotton({ base = [.47, .150, .014], deep = [.25, .060, .006], line = [.28, .06, .010], hem = .035 } = {}) {
+  const v = a => `vec3(${a.map(x => x.toFixed(3)).join(',')})`;
+  return inject(patch(new T.MeshPhysicalMaterial({ side: T.DoubleSide, roughness: .86, sheen: .35, sheenRoughness: .6, sheenColor: new T.Color(...base).multiplyScalar(.6) }), { cloth: 1 }), 'cot' + base + hem, `
+    float f=vn(vec3(vU.x*7.,vU.y*5.,1.))*.6+vn(vec3(vU.x*31.,vU.y*12.,2.))*.4, slub=vn(vec3(vU.x*420.,vU.y*26.,3.))*.5+vn(vec3(vU.x*24.,vU.y*420.,4.))*.5;
+    vec3 c=mix(${v(deep)},${v(base)},smoothstep(-.05,.85,f))*(.86+.28*slub); float y=vU.y; float h=${hem.toFixed(3)};
+    float l=smoothstep(.0030,.0018,abs(y-h))+smoothstep(.0030,.0018,abs(y-h*.55)); float dots=smoothstep(.0045,.0025,length(vec2((fract(vU.x*70.)-.5)/70.,y-h*.78))); c=mix(c,${v(line)},clamp(l+dots,0.,1.)*.75); diffuseColor.rgb*=c;`, WEAVE(420, .16));
+}
+// Spotted deer or cat hide: short fur in the shader, dark rosettes along the back, pale at the torn edge.
+export function fur({ base = [.36, .155, .040], pale = [.56, .37, .20], spot = [.050, .022, .010] } = {}) {
+  const v = a => `vec3(${a.map(x => x.toFixed(3)).join(',')})`;
+  return inject(patch(new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: .9 }), { cloth: 1 }), 'fur' + base, `
+    vec2 p=vU; float hr=vn(vec3(p.x*430.,p.y*62.,1.))*.6+vn(vec3(p.x*190.,p.y*30.,2.))*.4, big=vn(vec3(p*5.,3.)); vec3 c=mix(${v(base)},${v(pale)},smoothstep(.45,.95,big)*.6)*(.62+.72*hr);
+    vec2 g=(p+.010*(vec2(vn(vec3(p*22.,7.)),vn(vec3(p*22.,8.)))-.5))*vec2(47.,33.); g.x+=.5*mod(floor(g.y),2.); vec2 i=floor(g),h=fract(g)-.5; vec2 o=vec2(h13(vec3(i,1.)),h13(vec3(i,2.)))-.5; float r=.22+.16*h13(vec3(i,3.)); vec2 q=(h-o*.36)*vec2(1.25,.85); float s=smoothstep(r,r-.10,length(q)+.16*(hr-.5)+.26*(vn(vec3(p*70.,5.))-.5))*step(.16,h13(vec3(i,6.)));
+    c=mix(c,${v(spot)}*(.6+.9*hr),s*.86); diffuseColor.rgb*=c;`,
+    `float a=vn(vec3(vU.x*430.,vU.y*62.,1.)),b=vn(vec3(vU.x*430.+.5,vU.y*62.,1.)); normal=normalize(normal+normalize(dFdx(vViewPosition)+1e-6)*(a-b)*1.1*(1.-smoothstep(.3,1.2,fwidth(vU.x*430.))));`);
+}
+// Woven gold border: scrolling flowers between two bright lines; vU.x runs along it in metres, vU.y across it.
+export const zari = ({ base = [.30, .060, .012], gold = [.80, .47, .13] } = {}) => { const v = a => `vec3(${a.map(x => x.toFixed(3)).join(',')})`; return inject(patch(new T.MeshStandardMaterial({ roughness: .55, side: T.DoubleSide }), { cloth: 1 }), 'zari' + base, `
+  float y=vU.y,x=vU.x*26.; float ln=smoothstep(.035,.02,abs(y-.07))+smoothstep(.035,.02,abs(y-.93))+smoothstep(.02,.01,abs(y-.17))+smoothstep(.02,.01,abs(y-.83)); vec2 q=vec2(fract(x)-.5,(y-.5)*1.3); float r=length(q),a=atan(q.y,q.x);
+  float fl=smoothstep(.05,.0,abs(r-(.21+.07*cos(a*6.)))-.025)+smoothstep(.09,.06,r); vec2 e=vec2(fract(x+.5)-.5,(y-.5)*1.3); fl+=smoothstep(.13,.10,abs(e.x)*1.5+abs(e.y)*.6)*smoothstep(.04,.07,abs(e.x)*1.5+abs(e.y)*.6); float g=clamp(ln+fl,0.,1.)*.8+.2;
+  g*=.75+.35*vn(vec3(vU.x*900.,y*50.,1.)); diffuseColor.rgb*=mix(${v(base)},${v(gold)},g); gMetal=g*.55;`); };
+export const petal = () => inject(patch(new T.MeshStandardMaterial({ roughness: .7, side: T.DoubleSide })), 'pet', `diffuseColor.rgb*=mix(vec3(.72,.80,.55),vec3(1.),smoothstep(.0,.6,vU.x));`);
+// Rudraksha seeds: furrowed brown berries with a soft polish.
+export const rudra = () => inject(patch(new T.MeshStandardMaterial({ roughness: .5 })), 'rud', `float a=vn(vOP*520.),b=vn(vOP*1300.);diffuseColor.rgb*=.45+.75*a+.35*b;gRough=.25*(1.-a);`);
+export const leaf = () => patch(new T.MeshStandardMaterial({ color: 0x3f7d1c, roughness: .55, side: T.DoubleSide }));
+export const vane = () => inject(patch(new T.MeshStandardMaterial({ roughness: .8, side: T.DoubleSide })), 'fea', `float b=vn(vec3((vU.x*1.-vU.y*.22)*46.,vU.y*2.,1.));diffuseColor.rgb*=mix(.62,1.05,b)*(vU.y<.05?.6:1.);`);
+export const wood = () => inject(patch(new T.MeshStandardMaterial({ roughness: .6 })), 'wood', `float r=vn(vec3(vU.x*9.,vU.y*7.,1.))*.5+vn(vec3(vU.x*30.,vU.y*22.,2.))*.5;diffuseColor.rgb*=.55+.8*r;`);
 export const gold = (o = {}) => inject(patch(new T.MeshStandardMaterial({ color: 0xffbe55, metalness: 1, roughness: .28, side: T.DoubleSide, ...o })), 'gold', `diffuseColor.rgb*=.8+.35*vn(vOP*260.);gRough=.14*vn(vOP*420.);`);
 export const hair = (o = {}) => inject(patch(new T.MeshPhysicalMaterial({ roughness: .52, side: T.DoubleSide, sheen: .25, sheenRoughness: .4, sheenColor: new T.Color(.5, .4, .32), ...o }), { hair: 1 }), 'hair', `float s=vn(vec3(vU.x*46.,vU.y*22.,floor(vOP.x*90.)));diffuseColor.rgb*=.55+.95*s;gRough=(s-.5)*.25;`,
   `float a=vn(vec3(vU.x*30.,vU.y*18.,1.)),b=vn(vec3(vU.x*30.+.3,vU.y*18.,1.)); normal=normalize(normal+normalize(dFdx(vViewPosition)+1e-6)*(a-b)*.8*(1.-smoothstep(.4,1.4,fwidth(vU.x*30.))));`);
@@ -46,10 +74,12 @@ export const strand = (o = {}) => inject(patch(new T.MeshPhysicalMaterial({ roug
   float k=min(min(e,smoothstep(-.02,id<0.?.17:.05,t)),smoothstep(1.02,.72,t)); diffuseColor.a=k*1.25+(n*.55+m*.45-.5)*1.15*(1.-.55*smoothstep(.5,1.,k)); diffuseColor.rgb*=(.45+1.05*m)*(.75+.5*n); gRough=(m-.5)*.2;hSp=.12+1.5*m*m;`,
   `float u=vU.x,t=vU.y;float a=vn(vec3(fract(u)*30.,t*2.,floor(u)*7.3)),b=vn(vec3(fract(u)*30.+.35,t*2.,floor(u)*7.3)); normal=normalize(normal+normalize(dFdx(vViewPosition)+1e-6)*(a-b)*.45*(1.-smoothstep(.3,1.2,fwidth(u*30.))));`);
 export const leather = (c = 0x4a2a16) => inject(patch(new T.MeshStandardMaterial({ color: c, roughness: .7, side: T.DoubleSide })), 'lea', `diffuseColor.rgb*=.6+.7*vn(vOP*140.);`);
-export const std = (skin, eye) => ({ skin: skinMat(skin), face: skinMat(skin + 'f'), strand: strand(), eye: eyeMat(eye), lash: lashMat(), plain: patch(new T.MeshStandardMaterial({ roughness: .75, side: T.DoubleSide })), teeth: inject(patch(new T.MeshStandardMaterial({ color: 0xb0a48e, roughness: .4 })), 'teeth', 'diffuseColor.rgb*=vCol.a*vCol.a*.8+.02;'), gold: gold(), hair: hair(), leather: leather() });
+export const std = (skin, eye) => ({ skin: skinMat(skin), face: skinMat(skin + 'f'), strand: strand(), eye: eyeMat(eye), lash: lashMat(), plain: patch(new T.MeshStandardMaterial({ roughness: .75, side: T.DoubleSide })), teeth: inject(patch(new T.MeshStandardMaterial({ color: 0xb0a48e, roughness: .4 })), 'teeth', 'diffuseColor.rgb*=vCol.a*vCol.a*.8+.02;'), gold: gold(), green: gem(0x0a6b3a), gem: gem(), armor: armor(), rudra: rudra(), petal: petal(), zari: zari(), feather: vane(), leaf: leaf(), hair: hair(), leather: leather() });
 export const gem = (c = 0xc01018) => patch(new T.MeshPhysicalMaterial({ color: c, roughness: .08, metalness: 0, clearcoat: 1, emissive: c, emissiveIntensity: .05 }));
-export const armor = () => inject(patch(new T.MeshStandardMaterial({ color: 0xd8912e, metalness: 1, roughness: .34, side: T.DoubleSide })), 'armor', `vec2 g=vU*vec2(26.,30.);g.x+=.5*mod(floor(g.y),2.);vec2 h=fract(g)-.5;float d=length(vec2(h.x,h.y*.8-.1));float rim=smoothstep(.40,.47,d);diffuseColor.rgb*=mix(1.05,.28,rim);float t=smoothstep(.4,.445,vU.y)+smoothstep(.03,.0,vU.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.72,.28),t);gRough=rim*.3;`,
-  `vec2 g=vU*vec2(26.,30.);g.x+=.5*mod(floor(g.y),2.);vec2 h=fract(g)-.5;normal=normalize(normal+(normalize(dFdx(vViewPosition)+1e-6)*h.x+normalize(dFdy(vViewPosition)+1e-6)*(h.y-.2))*.9*(1.-smoothstep(.2,.8,fwidth(g.x))));`);
+// Beaten gold with raised scrollwork; vU is in metres.
+export const armor = () => inject(patch(new T.MeshStandardMaterial({ color: 0xe0a13c, metalness: 1, roughness: .36, side: T.DoubleSide })), 'engr', `vec2 g=vU*34.;g.x+=.5*mod(floor(g.y),2.);vec2 id=floor(g),h=fract(g)-.5;float r=length(h),sg=mod(id.x+id.y,2.)<.5?1.:-1.,a=atan(h.y,h.x)*sg;float sp=smoothstep(-.35,.45,sin(a+r*19.))*smoothstep(.50,.40,r)+smoothstep(.10,.06,r);float lf=smoothstep(.2,.6,vn(vec3(vU*150.,2.)))*smoothstep(.38,.5,r);float hgt=mix(.62,max(sp,lf*.8),1.-smoothstep(.15,.6,fwidth(vU.x*34.)+fwidth(vU.y*34.)));
+  diffuseColor.rgb*=mix(vec3(.30,.24,.18),vec3(1.10,1.02,.92),hgt)*(.86+.28*vn(vOP*90.));gRough=.16*(1.-hgt)+.08*vn(vOP*300.);`,
+  `vec2 g=vU*34.;g.x+=.5*mod(floor(g.y),2.);vec2 id=floor(g),h=fract(g)-.5;float r=length(h),sg=mod(id.x+id.y,2.)<.5?1.:-1.,a=atan(h.y,h.x)*sg;float hg=smoothstep(-.35,.45,sin(a+r*19.))*smoothstep(.50,.40,r)+smoothstep(.10,.06,r);vec2 dh=vec2(dFdx(hg),dFdy(hg));vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),R1=cross(sy,normal),R2=cross(normal,sx);float dt=dot(sx,R1);float fd=1.-smoothstep(.10,.45,fwidth(g.x)+fwidth(g.y));vec3 gr=sign(dt)*(dh.x*R1+dh.y*R2)*.0016*fd;normal=normalize(abs(dt)*normal-gr);`);
 export const saffron = () => inject(patch(new T.MeshPhysicalMaterial({ side: T.DoubleSide, roughness: .85, sheen: .3, sheenColor: new T.Color(.8, .3, .05) }), { cloth: 1 }), 'saf', `diffuseColor.rgb*=mix(vec3(.42,.095,.008),vec3(.60,.17,.018),vn(vec3(vU*14.,1.)))*mix(.7,1.,smoothstep(.0,.02,vU.y));`, WEAVE(500, .16));
 // Aranya 42: gold hide, silver spots, sapphire antler tips, one lotus-red and one lotus-blue cheek, lapis hooves, rainbow tail.
 export const deerCoat = (golden) => inject(patch(new T.MeshPhysicalMaterial({ roughness: golden ? .42 : .8, metalness: golden ? .45 : 0, side: T.DoubleSide, ...(golden ? { clearcoat: .5, clearcoatRoughness: .3 } : {}) }), { cloth: 1 }), 'deer' + golden, `
